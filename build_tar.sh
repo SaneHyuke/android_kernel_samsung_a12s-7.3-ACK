@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# IKARIOS-A12s Kernel Cooker (Odin AP flashable)
+# YAMUZI-A12s Kernel Cooker (Odin AP flashable)
 # Adapted from @rsuntk samsung_kernel_action-a12s-5.10 build_tar.sh
 #
 set -euo pipefail
@@ -24,14 +24,14 @@ OUT_DIR="${OUT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/out}"
 # clean stale output dir
 rm -rf "$OUT_DIR"; mkdir -p "$OUT_DIR"
 
-echo "IKARIOS-A12s Kernel Cooker (variant=${VARIANT})"
+echo "YAMUZI-A12s Kernel Cooker (variant=${VARIANT})"
 echo ""
 
 GITHEAD=${GITHEAD:-$(git rev-parse --short HEAD 2>/dev/null || echo "local")}
 BUILD_DATE=${BUILD_DATE:-$(date +%Y%m%d_%H%M%S)}
 
-CODENAME="IKARIOS"
-FILENAME="AP-IKARIOS-A12s-${CODENAME}-6.12-${VARIANT}-${GITHEAD}-${BUILD_DATE}"
+CODENAME="YAMUZI"
+FILENAME="AP-YAMUZI-A12s-${CODENAME}-7.3-${VARIANT}-${GITHEAD}-${BUILD_DATE}"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SOURCE_DIR="${SOURCE_DIR:-${ROOT_DIR}/sources}"

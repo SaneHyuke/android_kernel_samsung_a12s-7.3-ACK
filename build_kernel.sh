@@ -24,7 +24,7 @@ export ARCH=arm64
 export LLVM=1
 export LLVM_IAS=1
 export DTC_FLAGS="-@"
-export KBUILD_BUILD_USER="IKARIOS"
+export KBUILD_BUILD_USER="YAMUZI"
 export KBUILD_BUILD_HOST="github-actions"
 
 JOBS="${JOBS:-3}" # default limited for 6GB RAM / ld.lld OOM safety
@@ -117,7 +117,7 @@ MAKE_FLAGS=(
     LOCALVERSION="-IKARIOS-${VARIANT}"
 )
 
-echo "==> IKARIOS A12s build: variant=${VARIANT} out=${OUT_DIR}"
+echo "==> YAMUZI A12s build: variant=${VARIANT} out=${OUT_DIR}"
 mkdir -p "$OUT_DIR"
 make "${MAKE_FLAGS[@]}" exynos850_a12s_defconfig
 make "${MAKE_FLAGS[@]}" -j"$JOBS" Image.gz exynos/exynos850-a12s.dtb modules
@@ -188,4 +188,4 @@ else
 fi
 
 echo "Build complete (variant=$VARIANT):"
-ls -lh "${ARTIFACTS[@]}" "${DTBO_ARTIFACTS[@]}" "$AK_OUT_DIR"/IKARIOS-A12s-AnyKernel3-${VARIANT}.zip "$AK_OUT_DIR"/IKARIOS-A12s-AnyKernel3-${VARIANT}.tar.gz 2>/dev/null || true
+ls -lh "${ARTIFACTS[@]}" "${DTBO_ARTIFACTS[@]}" "$AK_OUT_DIR"/YAMUZI-A12s-AnyKernel3-${VARIANT}.zip "$AK_OUT_DIR"/YAMUZI-A12s-AnyKernel3-${VARIANT}.tar.gz 2>/dev/null || true
