@@ -7993,7 +7993,7 @@ err_bat_free:
 	return ret;
 }
 
-static int sec_battery_remove(struct platform_device *pdev)
+static void sec_battery_remove(struct platform_device *pdev)
 {
 	struct sec_battery_info *battery = platform_get_drvdata(pdev);
 #ifndef CONFIG_OF
@@ -8097,8 +8097,6 @@ static int sec_battery_prepare(struct device *dev)
 		cancel_delayed_work(&battery->polling_work);
 
 	dev_info(battery->dev, "%s: End\n", __func__);
-
-	return 0;
 }
 
 static int sec_battery_suspend(struct device *dev)

@@ -3087,7 +3087,7 @@ err_free:
 	return ret;
 }
 
-static int sm5714_fuelgauge_remove(struct platform_device *pdev)
+static void sm5714_fuelgauge_remove(struct platform_device *pdev)
 {
 	struct sm5714_fuelgauge_data *fuelgauge =
 		platform_get_drvdata(pdev);
@@ -3098,8 +3098,6 @@ static int sm5714_fuelgauge_remove(struct platform_device *pdev)
 	mutex_destroy(&fuelgauge->fg_lock);
 
 	kfree(fuelgauge);
-
-	return 0;
 }
 
 static int sm5714_fuelgauge_suspend(struct device *dev)

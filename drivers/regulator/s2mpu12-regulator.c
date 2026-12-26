@@ -1056,7 +1056,7 @@ err:
 	return ret;
 }
 
-static int s2mpu12_pmic_remove(struct platform_device *pdev)
+static void s2mpu12_pmic_remove(struct platform_device *pdev)
 {
 	struct s2mpu12_info *s2mpu12 = platform_get_drvdata(pdev);
 	int i;
@@ -1067,7 +1067,6 @@ static int s2mpu12_pmic_remove(struct platform_device *pdev)
 #ifdef CONFIG_DRV_SAMSUNG_PMIC
 	pmic_device_destroy(s2mpu12->dev->devt);
 #endif
-	return 0;
 }
 
 static const struct platform_device_id s2mpu12_pmic_id[] = {
