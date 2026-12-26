@@ -146,16 +146,16 @@ jobs:
 
           # AnyKernel packages (build_kernel.sh always produces them when zip is installed)
           if [[ "$FORMAT" == "zip" || "$FORMAT" == "both" ]]; then
-            add "$OUT/IKARIOS-A12s-AnyKernel3-${VARIANT}.zip"
-            add "$OUT/IKARIOS-A12s-AnyKernel3-${VARIANT}.tar.gz"
+            add "$OUT/YAMUZI-A12s-AnyKernel3-${VARIANT}.zip"
+            add "$OUT/YAMUZI-A12s-AnyKernel3-${VARIANT}.tar.gz"
           fi
 
           # Odin AP tar
           if [[ "$FORMAT" == "odin.tar" || "$FORMAT" == "both" ]]; then
             shopt -s nullglob
-            tars=("$OUT"/AP-IKARIOS-A12s-*.tar)
+            tars=("$OUT"/AP-YAMUZI-A12s-*.tar "$OUT"/AP-IKARIOS-A12s-*.tar)
             if [[ ${#tars[@]} -eq 0 ]]; then
-              echo "::error::Nenhum pacote Odin encontrado em $OUT/AP-IKARIOS-A12s-*.tar"
+              echo "::error::Nenhum pacote Odin encontrado em $OUT/AP-YAMUZI-A12s-*.tar"
               exit 1
             fi
             for t in "${tars[@]}"; do add "$t"; done

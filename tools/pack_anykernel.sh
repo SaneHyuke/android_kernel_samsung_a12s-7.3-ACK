@@ -47,7 +47,7 @@ fi
 
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd "$OUT_DIR" && pwd)"
-NAME="YAMUZI-A12s-7.3-AnyKernel3-${VARIANT}"
+NAME="YAMUZI-A12s-AnyKernel3-${VARIANT}"
 ZIP_NAME="${NAME}.zip"
 TAR_NAME="${NAME}.tar.gz"
 
