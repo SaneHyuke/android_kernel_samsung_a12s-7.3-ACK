@@ -30,7 +30,7 @@
 #include <linux/interrupt.h>
 #include <linux/regulator/pmic_class.h>
 #ifdef CONFIG_SEC_PM_DEBUG
-#include <linux/sec_pm_debug.h>
+/* #include <linux/sec_pm_debug.h> */
 #endif /* CONFIG_SEC_PM_DEBUG */
 
 #ifdef CONFIG_SEC_PMIC_PWRKEY
