@@ -22,7 +22,7 @@
 		compatible = "samsung,dc_vibrator";
 		dc_vib,motor_type = "COINDC";
 		dc_vib,regulator_name = "dc_vib";
-		dc_vib-supply = <&vdd_motor_3p3>;
+		/* removed for 7.3 bringup: dc_vib-supply = <&vdd_motor_3p3>; */
 		status = "disabled";
 	};
 
@@ -132,7 +132,7 @@
 		interrupts = <GIC_SPI 190 IRQ_TYPE_LEVEL_HIGH>;
 		interrupt-names = "RESET_REQ";
 		ap2cp_cfg_addr = <0x14020000>;
-		samsung,vgpio-syscon = <&cp_vgpio_syscon>;
+		/* removed for 7.3 bringup: samsung,vgpio-syscon = <&cp_vgpio_syscon>; */
 		mif,name = "s318ap";
 		mif,cp_num = <0>;
 		mif,modem_type = <0>;
@@ -496,7 +496,7 @@
 
 	cp_shmem: cp-shmem {
 		compatible = "samsung,exynos-cp-shmem";
-		memory-region = <&cp_rmem>;
+		/* memory-region = <&cp_rmem>; removed for 7.3 bringup */
 		cp_num = <0>;
 		use_mem_map_on_cp = <1>;
 		status = "disabled";
@@ -705,7 +705,7 @@
 		pinctrl-1 = <&gfspi_drdypin_active &spi_fp_clk &spi_fp_cs &spi_fp_miso &spi_fp_mosi>;
 		pinctrl-2 = <&gfspi_drdypin_suspend &gfspi_rstpin &spi_fp_bus_inactive &spi_fp_miso_inactive>;
 		goodix,btp-regulator = "VDD_BTP_3P3";
-		VDD_BTP_3P3-supply = <&vdd_ldo26>;
+		/* removed for 7.3 bringup: VDD_BTP_3P3-supply = <&vdd_ldo26>; */
 		
 		
 		goodix,chip_id = "GW36T1";

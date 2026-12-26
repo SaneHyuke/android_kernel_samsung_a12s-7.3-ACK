@@ -23,7 +23,6 @@
 		mmc0 = &mmc_0;
 		serial0 = &serial_0;
 		decon = &decon_0;
-		dsim = &dsim_0;
 		dpp0 = &dpp_0;
 		dpp1 = &dpp_1;
 		dpp2 = &dpp_2;
@@ -70,7 +69,7 @@
 			gpio = <&gpg2 1 GPIO_ACTIVE_HIGH>;
 			enable-active-high;
 			regulator-boot-on;
-	};
+		};
 	};
 
 	/* Two 2 GiB ranges from the Android 13 S5E3830 device tree.
@@ -82,38 +81,8 @@
 		      <0x8 0x80000000 0x80000000>;
 	};
 
-	mali: mali@11500000 {
-		compatible = "arm,mali-bifrost", "arm,mali";
-		power-domains = <&pd_g3d>;
-		g3d_genpd_name = "pd-g3d";
-		gpu_runtime_pm_delay_time = <0x32>;
-		reg = <0x0 0x11500000 0x5000>;
-		interrupts = <GIC_SPI 126 IRQ_TYPE_LEVEL_HIGH>,
-			     <GIC_SPI 127 IRQ_TYPE_LEVEL_HIGH>,
-			     <GIC_SPI 125 IRQ_TYPE_LEVEL_HIGH>;
-		interrupt-names = "JOB", "MMU", "GPU";
-		g3d_cmu_cal_id = <0xb040004>;
-		governor = "interactive";
-		interactive_info = <0x5c0a8 0x3c 0x00>;
-		gpu_pmqos_cpu_cluster_num = <0x02>;
-		gpu_dvfs_table_size = <0x06 0x07>;
-		gpu_dvfs_table = <0xf4628 0x5f 0x64 0x01 0x177bb8 0x1e8c50 0x00
-				  0xd32e8 0x50 0x5a 0x01 0x177bb8 0x1e8c50 0x00
-				  0xb8150 0x50 0x5a 0x01 0x177bb8 0x1e8c50 0x00
-				  0x91ff0 0x46 0x5a 0x01 0xf78f0 0x101148 0x00
-				  0x69b68 0x3c 0x50 0x01 0xce4c8 0xc4c70 0x00
-				  0x5c0a8 0x00 0x46 0x01 0xa50a0 0x9eb10 0x00>;
-		gpu_max_clock = <0xf4628>;
-		gpu_max_clock_limit = <0xf4628>;
-		gpu_min_clock = <0x5c0a8>;
-		gpu_dvfs_start_clock = <0x5c0a8>;
-		gpu_dvfs_bl_config_clock = <0x5c0a8>;
-		gpu_dvfs_time_interval = <0x05>;
-		gpu_dvfs_polling_time = <0x1e>;
-		gpu_tmu_control = <0x01>;
-		gpu_bts_support = <0x01>;
-		status = "okay";
-	};
+	/* mali removed for 7.3 bringup (pd_g3d missing in base DTSI) */
+
 
 	gpio-keys {
 		compatible = "gpio-keys";
@@ -124,16 +93,19 @@
 			gpios = <&gpa1 5 GPIO_ACTIVE_LOW>;
 			linux,code = <KEY_POWER>;
 			wakeup-source;
+		};
 
 		key-volume-up {
 			label = "Volume Up";
 			gpios = <&gpa0 7 GPIO_ACTIVE_LOW>;
 			linux,code = <KEY_VOLUMEUP>;
+		};
 
 		key-volume-down {
 			label = "Volume Down";
 			gpios = <&gpa1 0 GPIO_ACTIVE_LOW>;
 			linux,code = <KEY_VOLUMEDOWN>;
+		};
 	};
 
 	panel_0: panel_0 {
@@ -155,6 +127,7 @@
 			gpio_lcd_bl_en {
 				regulator = <&gpio_lcd_bl_en>;
 			};
+		};
 
 		panel-lookup {
 			panel-id-addr = <0xda 0xdb 0xdc>;
@@ -162,26 +135,33 @@
 			panel-name = "nt36525b_ctc_a12s_default";
 			panel-ddi-info = <&nt36525b_ctc>;
 			panel-lut = <0xaa240 0xffffff 0x00 0x00>;
+		};
 	};
 
 	decon_board_nt36525b: decon_board_nt36525b {
 		panel_boot_enable {
 			type = "regulator,enable", "vdd_ldo28", "regulator,enable", "gpio_lcd_rst", "regulator,enable", "gpio_lcd_bl_en";
+		};
 
 		panel_power_enable {
 			type = "regulator,enable", "vdd_ldo28", "delay,usleep", "1000", "regulator,enable", "gpio_lcd_bl_en", "delay,usleep", "1000";
+		};
 
 		panel_power_disable {
 			type = "delay,usleep", "3000", "regulator,disable", "gpio_lcd_bl_en", "delay,usleep", "5000", "regulator,disable", "vdd_ldo28", "delay,msleep", "30";
+		};
 
 		panel_reset {
 			type = "delay,usleep", "10000", "regulator,enable", "gpio_lcd_rst", "delay,usleep", "1000", "regulator,disable", "gpio_lcd_rst", "delay,usleep", "3500", "regulator,enable", "gpio_lcd_rst", "delay,usleep", "10000";
+		};
 
 		panel_reset_disable {
 			type = "delay,msleep", "60", "regulator,disable", "gpio_lcd_rst", "delay,usleep", "5000";
+		};
 
 		panel_not_connected {
 			type = "regulator,disable", "vdd_ldo28", "regulator,disable", "gpio_lcd_rst", "regulator,disable", "gpio_lcd_bl_en";
+		};
 	};
 
 	nt36525b_ctc: nt36525b_ctc {
@@ -216,7 +196,8 @@
 
 };
 
-/* */
+/* bootloader_fb removed for 7.3 bringup (node missing in base DTSI) */
+
 
 &pinctrl_alive {
 	decon_te_on: decon-te-on {
@@ -427,286 +408,26 @@
 	pinctrl-names = "default";
 	pinctrl-0 = <&nfc_i2c_pins>;
 
-	
-};
-
-s2mpu12mfd@1f {
-		compatible = "samsung,s2mpu12mfd";
-		reg = <0x1f>;
-		acpm-ipc-channel = <0x02>;
-		i2c-speedy-address;
-		s2mpu12,wakeup = "enabled";
-		interrupt-parent = <&gic>;
-		interrupts = <GIC_SPI 56 IRQ_TYPE_LEVEL_HIGH>;
-		pinctrl-names = "default";
-		pinctrl-0 = <&pm_wrstbi>;
-		wtsr_en = "enabled";
-		smpl_en = "enabled";
-		wtsr_timer_val = <0x03>;
-		smpl_timer_val = <0x00>;
-		check_jigon = <0x00>;
-		init_time,sec = <0x00>;
-		init_time,min = <0x00>;
-		init_time,hour = <0x0c>;
-		init_time,mday = <0x01>;
-		init_time,mon = <0x00>;
-		init_time,year = <0x7a>;
-		init_time,wday = <0x06>;
-		pmic_loop_bw;
-		status = "okay";
-
-		regulators {
-			BUCK1 {
-				regulator-name = "vdd_cpu";
-				regulator-min-microvolt = <0x7a120>;
-				regulator-max-microvolt = <0x124f80>;
-				regulator-always-on;
-				regulator-ramp-delay = <0x1770>;
-				regulator-initial-mode = <0x01>;
-			};
-
-			BUCK2 {
-				regulator-name = "vdd_gpu";
-				regulator-min-microvolt = <0x7a120>;
-				regulator-max-microvolt = <0x124f80>;
-				regulator-always-on;
-				regulator-ramp-delay = <0x1770>;
-				regulator-initial-mode = <0x01>;
-			};
-
-			BUCK4 {
-				regulator-name = "vdd_lldo";
-				regulator-min-microvolt = <0xdbba0>;
-				regulator-max-microvolt = <0x16e360>;
-				regulator-always-on;
-				regulator-ramp-delay = <0x1770>;
-				regulator-initial-mode = <0x03>;
-			};
-
-			BUCK5 {
-				regulator-name = "vdd_mldo";
-				regulator-min-microvolt = <0x1b7740>;
-				regulator-max-microvolt = <0x200b20>;
-				regulator-always-on;
-				regulator-ramp-delay = <0x1770>;
-				regulator-initial-mode = <0x03>;
-			};
-
-			LDO1 {
-				regulator-name = "vdd_ldo1";
-				regulator-min-microvolt = <0xaae60>;
-				regulator-max-microvolt = <0x13d620>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x03>;
-				regulator-always-on;
-			};
-
-			LDO2 {
-				regulator-name = "vdd_ldo2";
-				regulator-min-microvolt = <0x186a00>;
-				regulator-max-microvolt = <0x1dc130>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x03>;
-				regulator-always-on;
-			};
-
-			LDO3 {
-				regulator-name = "vdd_ldo3";
-				regulator-min-microvolt = <0xaae60>;
-				regulator-max-microvolt = <0x13d620>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x01>;
-				regulator-always-on;
-			};
-
-			LDO4 {
-				regulator-name = "vdd_ldo4";
-				regulator-min-microvolt = <0x186a00>;
-				regulator-max-microvolt = <0x1dc130>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x01>;
-				regulator-always-on;
-			};
-
-			LDO5 {
-				regulator-name = "vdd_ldo5";
-				regulator-min-microvolt = <0xaae60>;
-				regulator-max-microvolt = <0x13d620>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x03>;
-				regulator-always-on;
-			};
-
-			LDO6 {
-				regulator-name = "vdd_ldo6";
-				regulator-min-microvolt = <0x7a120>;
-				regulator-max-microvolt = <0x121eac>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x01>;
-				regulator-always-on;
-			};
-
-			LDO7 {
-				regulator-name = "vdd_ldo7";
-				regulator-min-microvolt = <0xaae60>;
-				regulator-max-microvolt = <0x13d620>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x01>;
-				regulator-always-on;
-			};
-
-			LDO8 {
-				regulator-name = "vdd_ldo8";
-				regulator-min-microvolt = <0x7a120>;
-				regulator-max-microvolt = <0x13d620>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x01>;
-				regulator-always-on;
-			};
-
-			LDO9 {
-				regulator-name = "vdd_ldo9";
-				regulator-min-microvolt = <0x7a120>;
-				regulator-max-microvolt = <0x13d620>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x01>;
-				regulator-always-on;
-			};
-
-			LDO10 {
-				regulator-name = "vqmmc";
-				regulator-min-microvolt = <0x1b7740>;
-				regulator-max-microvolt = <0x2d0370>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x03>;
-			};
-
-			LDO11 {
-				regulator-name = "vdd_ldo11";
-				regulator-min-microvolt = <0x325aa0>;
-				regulator-max-microvolt = <0x337f98>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x03>;
-				regulator-always-on;
-			};
-
-			LDO23 {
-				regulator-name = "vdd_ldo23";
-				regulator-min-microvolt = <0x1b7740>;
-				regulator-max-microvolt = <0x337f98>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x03>;
-				regulator-always-on;
-			};
-
-			LDO24 {
-				regulator-name = "vmmc";
-				regulator-min-microvolt = <0x1b7740>;
-				regulator-max-microvolt = <0x2d0370>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x03>;
-			};
-
-			LDO25 {
-				regulator-name = "vdd_ldo25";
-				regulator-min-microvolt = <0x1b7740>;
-				regulator-max-microvolt = <0x337f98>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x00>;
-			};
-
-			vdd_ldo26: LDO26 {
-				regulator-name = "VDD_BTP_3P3";
-				regulator-min-microvolt = <0x325aa0>;
-				regulator-max-microvolt = <0x337f98>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x03>;
-			};
-
-			LDO27 {
-				regulator-name = "VDD_GRIP_3P3";
-				regulator-min-microvolt = <0x325aa0>;
-				regulator-max-microvolt = <0x325aa0>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x03>;
-				regulator-always-on;
-			};
-
-			LDO28 {
-				regulator-name = "vdd_ldo28";
-				regulator-min-microvolt = <0x1b7740>;
-				regulator-max-microvolt = <0x1b7740>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x03>;
-				regulator-boot-on;
-			};
-
-			LDO29 {
-				regulator-name = "vdd_ldo29";
-				regulator-min-microvolt = <0xaae60>;
-				regulator-max-microvolt = <0x13d620>;
-				regulator-ramp-delay = <0x2ee0>;
-			};
-
-			LDO30 {
-				regulator-name = "VDD_SENSOR_1P8";
-				regulator-min-microvolt = <0x1b7740>;
-				regulator-max-microvolt = <0x1b7740>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x03>;
-			};
-
-			vdd_motor_3p3: LDO31 {
-				regulator-name = "VDD_MOTOR_3P3";
-				regulator-min-microvolt = <0x2dc6c0>;
-				regulator-max-microvolt = <0x2dc6c0>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x01>;
-			};
-
-			LDO32 {
-				regulator-name = "vdd_ldo32";
-				regulator-min-microvolt = <0x1b7740>;
-				regulator-max-microvolt = <0x337f98>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x01>;
-			};
-
-			LDO33 {
-				regulator-name = "vdd_aldo1";
-				regulator-min-microvolt = <0x186a00>;
-				regulator-max-microvolt = <0x1dc130>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x03>;
-				regulator-always-on;
-			};
-
-			LDO34 {
-				regulator-name = "vdd_aldo2";
-				regulator-min-microvolt = <0x1b7740>;
-				regulator-max-microvolt = <0x337f98>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x03>;
-				regulator-always-on;
-			};
-
-			LDO35 {
-				regulator-name = "vdd_ldo_core";
-				regulator-min-microvolt = <0x186a00>;
-				regulator-max-microvolt = <0x1dc130>;
-				regulator-ramp-delay = <0x2ee0>;
-				regulator-initial-mode = <0x01>;
-				regulator-always-on;
-			};
-
-			LDO36 {
-				regulator-name = "vdd_ldo_buf";
-				regulator-min-microvolt = <0xaae60>;
-				regulator-max-microvolt = <0x13d620>;
-				regulator-ramp-delay = <0x2ee0>;
-			};
+	pn547@2b {
+		compatible = "pn547";
+		reg = <0x2b>;
+		pn547,irq-gpio = <&gpa1 3 GPIO_ACTIVE_HIGH>;
+		pn547,ven-gpio = <&gpg1 0 GPIO_ACTIVE_HIGH>;
+		pn547,firm-gpio = <&gpg1 2 GPIO_ACTIVE_HIGH>;
+		pn547,clk_req-gpio = <&gpa3 4 GPIO_ACTIVE_HIGH>;
+		pn547,ap_vendor = "slsi";
+		pn547,nfc-det-gpio = <&gpg1 4 GPIO_ACTIVE_HIGH>;
+		pn547,ldo_control;
+		nfc_pvdd-supply = <&nfc_pvdd>;
+		pn547,irq_all_trigger;
+		pinctrl-names = "default", "nfc_nc";
+		pinctrl-0 = <&nfc_en &nfc_firm &nfc_xclkout &nfc_clk_req &nfc_check>;
+		pinctrl-1 = <&nfc_en_nc &nfc_firm_nc &nfc_xclkout_nc &nfc_clk_req_nc>;
 	};
 };
+
+/* acpm_mfd_bus removed for 7.3 bringup (node missing in base DTSI) */
+
 
 &i2c_1 {
 	status = "okay";
@@ -765,11 +486,13 @@ s2mpu12mfd@1f {
 				battery0,v_max_table = <0x2226 0x2203 0x21e0 0x21bc 0x2165>;
 				battery0,q_max_table = <0x2406 0x235f 0x22b9 0x2212 0x2071>;
 			};
+		};
 
 		sm5714-charger {
 			status = "okay";
 			compatible = "samsung,sm5714-charger";
 			sm5714,chg_lxslope = <0x02>;
+		};
 	};
 
 	sma1303@1e {
@@ -780,12 +503,8 @@ s2mpu12mfd@1f {
 	};
 };
 
-/* &dsim_0 removed for 7.3 bringup */
+/* dsim_0 removed for 7.3 bringup (node missing in base DTSI) */
 
-/* dsim_0 removed for 7.3 bringup */
-
-	memory-region = <&bootloader_fb>;
-};
 
 &serial_0 {
 	status = "okay";
@@ -896,6 +615,7 @@ s2mpu12mfd@1f {
 			short_test_spec = <0x2710 0x36b8>;
 			diff_test_frame = <0x32>;
 			fdm_x_num = <0x02>;
+		};
 
 		novatek-mp-criteria-7232@0 {
 			compatible = "novatek-mp-criteria-7232";
@@ -903,6 +623,7 @@ s2mpu12mfd@1f {
 			short_test_spec = <0x2710 0x36b8>;
 			diff_test_frame = <0x32>;
 			fdm_x_num = <0x02>;
+		};
 
 		novatek-mp-criteria-7231@0 {
 			compatible = "novatek-mp-criteria-7231";
@@ -910,6 +631,7 @@ s2mpu12mfd@1f {
 			short_test_spec = <0x2710 0x36b8>;
 			diff_test_frame = <0x32>;
 			fdm_x_num = <0x02>;
+		};
 	};
 
 	synaptics@2 {
@@ -994,12 +716,8 @@ s2mpu12mfd@1f {
 	status = "okay";
 };
 
-/* &exynos_adc removed for 7.3 bringup */
+/* exynos_adc removed for 7.3 bringup (node missing in base DTSI) */
 
-/* exynos_adc removed for 7.3 bringup */
-
-	status = "okay";
-};
 
 / {
 battery {
@@ -1134,7 +852,6 @@ battery {
 	battery,expired_time = <0x35e8>;
 	battery,recharging_expired_time = <0x1518>;
 	battery,battery_full_capacity = <0x1388>;
-	io-channels = <&exynos_adc 1>, <&exynos_adc 3>;
 	io-channel-names = "adc-temp", "adc-chg-temp";
 	battery,chip_vendor = "LSI";
 	battery,temp_table_adc = <0x5a 0x6e 0x7c 0x91 0xa6 0xc9 0xed 0x114 0x152 0x1a5 0x1f5 0x262 0x2ca 0x357 0x3fb 0x4a2 0x573 0x667 0x775 0x885 0x992 0xa8d 0xb5a>;
@@ -1263,16 +980,8 @@ cable-info {
  * two status lines below only after the corresponding firmware is staged and
  * a hardware run on SM-A127F has validated the driver.
  */
-/* &contexthub_0 removed for 7.3 bringup */
+/* contexthub_0 removed for 7.3 bringup (node missing in base DTSI) */
 
-/* contexthub_0 removed for 7.3 bringup */
 
-	status = "okay";
-};
+/* scsc_wifibt removed for 7.3 bringup (node missing in base DTSI) */
 
-/* &scsc_wifibt removed for 7.3 bringup */
-
-/* scsc_wifibt removed for 7.3 bringup */
-
-	status = "okay";
-};
