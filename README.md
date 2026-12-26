@@ -1,183 +1,64 @@
-# How do I submit patches to Android Common Kernels
+# YAMUZI KERNEL-A12s — Galaxy A12s (SM-A127F) / Exynos 850 / ACK 7.3
 
-1. BEST: Make all of your changes to upstream Linux. If appropriate, backport to the stable releases.
-   These patches will be merged automatically in the corresponding common kernels. If the patch is already
-   in upstream Linux, post a backport of the patch that conforms to the patch requirements below.
-   - Do not send patches upstream that contain only symbol exports. To be considered for upstream Linux,
-additions of `EXPORT_SYMBOL_GPL()` require an in-tree modular driver that uses the symbol -- so include
-the new driver or changes to an existing driver in the same patchset as the export.
-   - When sending patches upstream, the commit message must contain a clear case for why the patch
-is needed and beneficial to the community. Enabling out-of-tree drivers or functionality is not
-a persuasive case.
+Port do kernel Samsung Galaxy A12s (SM-A127F, Exynos 850 / S5E3830) para a base **Android Common Kernel (ACK) 7.3** (`android18-7.3`).
 
-2. LESS GOOD: Develop your patches out-of-tree (from an upstream Linux point-of-view). Unless these are
-   fixing an Android-specific bug, these are very unlikely to be accepted unless they have been
-   coordinated with kernel-team@android.com. If you want to proceed, post a patch that conforms to the
-   patch requirements below.
+> **Status:** portagem de base concluída (importação + adaptações de API/DT/config). **Build de `Image.gz` não concluído/validado neste ambiente** e **sem teste em hardware**. Não presumir boot funcional.
 
-# Common Kernel patch requirements
+## Base
 
-- All patches must conform to the Linux kernel coding standards and pass `scripts/checkpatch.pl`
-- Patches shall not break gki_defconfig or allmodconfig builds for arm, arm64, x86, x86_64 architectures
-(see  https://source.android.com/setup/build/building-kernels)
-- If the patch is not merged from an upstream branch, the subject must be tagged with the type of patch:
-`UPSTREAM:`, `BACKPORT:`, `FROMGIT:`, `FROMLIST:`, or `ANDROID:`.
-- All patches must have a `Change-Id:` tag (see https://gerrit-review.googlesource.com/Documentation/user-changeid.html)
-- If an Android bug has been assigned, there must be a `Bug:` tag.
-- All patches must have a `Signed-off-by:` tag by the author and the submitter
+- **Upstream:** https://android.googlesource.com/kernel/common
+- **Branch base:** `android18-7.3` (ACK 7.3)
+- **Branch deste repo:** `port/android18-7.3`
+- **Fonte de bringup A12s (6.12):** https://github.com/SaneHyuke/android_kernel_samsung_a12s-6.12 (branch `stabilize/6.12.120-firstboot`)
 
-Additional requirements are listed below based on patch type
+## O que foi portado
 
-## Requirements for backports from mainline Linux: `UPSTREAM:`, `BACKPORT:`
+- Device Tree A12s: `arch/arm64/boot/dts/exynos/exynos850-a12s.dts`, `exynos850-a12s-pending.dtsi`, overlays DTBO (`a12s_eur_open_w00_r00/r01`).
+- Configuração: `arch/arm64/configs/exynos850_a12s_defconfig` (opções ACK/GKI mergeadas: Binder, SELinux, cgroup v2, eBPF/BTF, firmware loader, etc.).
+- Scripts de build/empacotamento: `build_kernel.sh`, `build_tar.sh`, AnyKernel3.
+- Drivers/bringup importados do 6.12: SCSC Wi-Fi/BT (`drivers/net/wireless/scsc`, `drivers/misc/samsung/scsc*`), CPIF/modem, nanohub, fingerprint Goodix GW3X, vibrador DC/common, sensores (A96T3X6, SX9360), GPU Mali (b_r38p1/b_r49p1), cal-if/pmucal/acpm/ect, etc.
 
-- If the patch is a cherry-pick from Linux mainline with no changes at all
-    - tag the patch subject with `UPSTREAM:`.
-    - add upstream commit information with a `(cherry picked from commit ...)` line
-    - if applicable, prefer to cherry-pick the commit from the corresponding LTS branch.
-    - append new signature tags (e.g. `Bug:`, `Change-Id:`, etc.) at the end to keep the
-      chronological order.
-    - Example:
-        - if the upstream commit message is
-```
-        important patch from upstream
+## Adaptações para 7.3
 
-        This is the detailed description of the important patch
+- `del_timer_sync` -> `timer_delete_sync` e `del_timer` -> `timer_delete` (drivers SCSC Wi-Fi/BT, modem, etc.).
+- Remoção de include legado `linux/ion.h` no backend DMA-BUF da GPU (`gpexbe_dmabuf_v1.c`).
+- Kconfig/Makefile reconectados para os drivers portados (soc/samsung cal-if/ect, scsc, nanohub, fingerprint, vibrator, sensors, GPU).
+- DT: nós sem firmware/validação mantidos `status = "disabled"` (ex.: câmera, modem pendente). Nós incompatíveis com 7.3 base comentados/ajustados sem alterar elétrica.
 
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-```
->- then Joe Smith would upload the patch for the common kernel as
-```
-        UPSTREAM: important patch from upstream
+## Regras de segurança (invioláveis)
 
-        This is the detailed description of the important patch
+- **Sem alterações** em pinagens, GPIOs, endereços I2C/SPI, reguladores, clocks ou propriedades elétricas em `.dts`/`.dtsi`.
+- Nós sem firmware/driver/validação permanecem `status = "disabled"`.
+- Sem Bazel/Kleaf; build via `make`.
+- Limite de paralelismo: **`-j3`** (máquina com ~6 GiB RAM).
 
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
+## Como compilar
 
-        Bug: 135791357
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        (cherry picked from commit c31e73121f4c1ec41143423ac6ce3ce6dafdcec1)
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
+```bash
+# dependências (exemplo Debian/Ubuntu)
+# sudo apt-get install -y clang lld llvm bc bison flex libssl-dev libelf-dev dwarves
+
+export ARCH=arm64
+export LLVM=1
+export LLVM_IAS=1
+
+make exynos850_a12s_defconfig
+make -j3 Image.gz dtbs
 ```
 
-- If the patch requires any changes from the upstream version, tag the patch with `BACKPORT:`
-instead of `UPSTREAM:`.
-    - use the same tags as `UPSTREAM:`
-    - add comments about the changes under the `(cherry picked from commit ...)` line
-    - Example:
-```
-        BACKPORT: important patch from upstream
+Ou usar o script (já limitado a `-j3` por padrão):
 
-        This is the detailed description of the important patch
-
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-
-        Bug: 135791357
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        (cherry picked from commit c31e73121f4c1ec41143423ac6ce3ce6dafdcec1)
-        [joe: Resolved minor conflict in drivers/foo/bar.c ]
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
+```bash
+./build_kernel.sh
 ```
 
-## Requirements for other backports: `FROMGIT:`, `FROMLIST:`,
+Artefatos esperados:
+- `arch/arm64/boot/Image.gz`
+- `arch/arm64/boot/dts/exynos/exynos850-a12s.dtb`
+- DTBOs em `arch/arm64/boot/dts/samsung/a12s/`
 
-- If the patch has been merged into an upstream maintainer tree, but has not yet
-been merged into Linux mainline
-    - tag the patch subject with `FROMGIT:`
-    - add info on where the patch came from as `(cherry picked from commit <sha1> <repo> <branch>)`.
-This must be a branch on a tree which is normally merged into Linus's tree and is not rebased. For
-example, don't use `linux-next` which is rebased and never directly merged into Linus's tree, but
-you *can* use SHAs from `net` *or* `net-next`, which are merged into Linus's tree at various points
-in the release.
-    - if changes were required, use `BACKPORT: FROMGIT:`
-    - Example:
-        - if the commit message in the maintainer tree is
-```
-        important patch from upstream
+## Avisos
 
-        This is the detailed description of the important patch
-
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-```
->- then Joe Smith would upload the patch for the common kernel as
-```
-        FROMGIT: important patch from upstream
-
-        This is the detailed description of the important patch
-
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-
-        Bug: 135791357
-        (cherry picked from commit 878a2fd9de10b03d11d2f622250285c7e63deace
-         https://git.kernel.org/pub/scm/linux/kernel/git/foo/bar.git test-branch)
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
-```
-
-
-- If the patch has been submitted to LKML, but not accepted into any maintainer tree
-    - tag the patch subject with `FROMLIST:`
-    - add a `Link:` tag with a link to the submittal on lore.kernel.org
-    - add a `Bug:` tag with the Android bug (required for patches not accepted into
-a maintainer tree)
-    - if changes were required, use `BACKPORT: FROMLIST:`
-    - Example:
-```
-        FROMLIST: important patch from upstream
-
-        This is the detailed description of the important patch
-
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-
-        Bug: 135791357
-        Link: https://lore.kernel.org/lkml/20190619171517.GA17557@someone.com/
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
-```
-
-- If a patch has been submitted to the community, but rejected, do NOT use the
-  `FROMLIST:` tag to try to hide this fact.  Use the `ANDROID:` tag as
-  described below as this must be considered as an Android-specific submission,
-  not an upstream submission as the community will not accept these changes
-  as-is.
-
-## Requirements for Android-specific patches: `ANDROID:`
-
-- If the patch is fixing a bug to Android-specific code
-    - tag the patch subject with `ANDROID:`
-    - add a `Fixes:` tag that cites the patch with the bug
-    - Example:
-```
-        ANDROID: fix android-specific bug in foobar.c
-
-        This is the detailed description of the important fix
-
-        Fixes: 1234abcd2468 ("foobar: add cool feature")
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
-```
-
-- If the patch is a new feature
-    - tag the patch subject with `ANDROID:`
-    - add a `Bug:` tag with the Android bug (required for android-specific features)
-
-## Requirements for revert patches:
-
-- Add a reason for the revert
-- Do not delete or modify the revert information that is generated when using
-`git revert`
-- If modifications have been made after creating the revert, include a list of
-these in the commit message
-- Example:
-```
-        Revert "ANDROID: fix android-specific bug in foobar.c"
-
-        This reverts commit a57a7913f53e34c8a8d905444b126b3316146e69.
-
-        Reason for revert: Breaks a lot of internal tests
-
-        Additional modifications: Resolved merge conflicts
-
-        Bug: 135791357
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
-```
+- Nenhum pino/endereço/regulador foi inventado; mudanças de DT foram apenas de compatibilidade/disable.
+- Câmera e modem permanecem desabilitados até validação de firmware/driver/binding.
+- Teste em hardware é obrigatório antes de considerar qualquer funcionalidade como válida.

@@ -1,0 +1,745 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Componentes pendentes do SM-A127F.
+ *
+ * Regra: nenhum GPIO, endereço, regulador ou compatível específico do
+ * aparelho sem duas fontes independentes e verificáveis. Todos os nodes
+ * permanecem desativados; os campos comentados são apenas um checklist.
+ */
+
+/ {
+	/*
+	 * Motor COINDC ligado ao LDO31, nomeado VDD_MOTOR_3P3, sem GPIO
+	 * dedicado. Confirmado no DTBO stock SM-A127F e nos DTS boards do
+	 * kernel exynos850-5.10 (a12s_eur_open_w00_r00.dts, nó dc_vibrator):
+	 * compatible "samsung,dc_vibrator", motor_type "COINDC",
+	 * regulator_name "dc_vib" e dc_vib-supply = <&vdd_motor_3p3>.
+	 * A tensão declarada para LDO31 é 3,0 V (0x2dc6c0), apesar do nome.
+	 * Usar o driver vendor DC_VIBRATOR (drivers/vibrator/dc); sem GPIO
+	 * nem pinctrl (dc_vib,gpio_en é opcional e ausente no stock).
+	 */
+	vibrator {
+		compatible = "samsung,dc_vibrator";
+		dc_vib,motor_type = "COINDC";
+		dc_vib,regulator_name = "dc_vib";
+		dc_vib-supply = <&vdd_motor_3p3>;
+		status = "disabled";
+	};
+
+	/*
+	 * Wi-Fi/Bluetooth — controlador SCSC integrado ao SoC, não um chip
+	 * SDIO discreto. Confirmado no DTS board do kernel exynos850-5.10
+	 * (a12s_eur_open_w00_r00.dts) e no defconfig real do A12s
+	 * (exynos850-a12snsxx_defconfig):
+	 *   scsc_wifibt@119C0000, compatible "samsung,scsc_wifibt",
+	 *   reg 0x119c0000+0x180, IRQs MBOX/ALIVE/CFG_REQ/WDOG e syscons
+	 *   wlbt_remap/boot_cfg; driver SCSC_CORE/SCSC_WLAN/SCSC_BT com
+	 *   plataforma "nacho_s620_erd". O driver vendor real não é bcmdhd.
+	 * Os pinos sd2_* (gpf2-0..5) no exynos850-pinctrl.dtsi são a interface
+	 * SDIO do bloco HSI do SoC.
+	 * Portado: driver SCSC (P6 do A21S 6.1 → 6.12) e nó real
+	 *   scsc_wifibt@119C0000 na exynos850.dtsi (syscons wlbt_remap/
+	 *   boot_cfg/dbus_baaw/pbus_baaw; defconfig SCSC_* com plataforma
+	 *   "nacho_s620_erd"). Este node é apenas um checklist legado —
+	 *   o nó real é scsc_wifibt; firmware continua fora do kernel.
+	 */
+	wifi-bluetooth-pending {
+		status = "disabled";
+		/* compatible = "COMPATIVEL_A_CONFIRMAR"; */
+		/* reg = <ENDERECO_OU_CS_A_CONFIRMAR>; */
+		/* firmware-path = "FIRMWARE_A_CONFIRMAR"; */
+		/* reset-gpios = <&PINO_GPIO NUMERO_GPIO GPIO_ACTIVE_LOW>; */
+		/* irq-gpios = <&PINO_GPIO NUMERO_GPIO GPIO_ACTIVE_LOW>; */
+		/* VDD / VDDIO supplies: nomes e reguladores a confirmar. */
+	};
+
+	/*
+	 * Sensores — drivers portados para o 6.12 em drivers/sensors/
+	 * (a96t3x6, a96t3x6_sub, sx9360, sx9360_sub) com sensor_core.
+	 * r00: a96t3x6@20 / a96t3x6_sub@21 em i2c-gpio@17 (cell-index 0x11),
+	 *     DVDD VDD_GRIP_3P3 (LDO27), fw abov/a96t356_a12_main.bin /
+	 *     _sub.bin, firmup_cmd 0x3b, IRQs gpa0-1 / gpa4-1;
+	 *   sx9364 — SAR (SENSORS_SX9364[_SUB]);
+	 *   LIS2DLC12 — acelerômetro via sensorhub (shub_nacho_a12s.bin,
+	 *     acc-lis2dlc12-position = 0x0c), supply VDD_SENSOR_1P8.
+	 * r01: sx9360@28 em i2c_4 (gpp1-2/3 func 2, IRQ gpa1-6) e
+	 *     sx9360_sub@28 em i2c_5 (gpa3-5/6 func 3, IRQ gpa0-1).
+	 * Os nós já constam nos overlays DTBO stock (r00.dtso/r01.dtso)
+	 * com os mesmos compatibles; os drivers fazem bind quando o
+	 * overlay da revisão correta é aplicado. A96T3X6 (r00) e SX9360
+	 * (r01) dividem os pinos gpp1-2/3 — nunca ativar os dois conjuntos
+	 * no mesmo DTB. O acelerômetro LIS2DLC12 depende do sensorhub:
+	 * o nó contexthub_0 já está na exynos850.dtsi e os overlays
+	 * r00/r01 adicionam sensor-vdd-regulator/os-type/acc-*;
+	 * falta apenas o arquivo de firmware SHUB no /lib/firmware
+	 * (ver README, seção do nanohub).
+	 */
+	sensors-pending {
+		status = "disabled";
+		/* Cada sensor deve virar um filho do barramento confirmado. */
+		/* compatible = "COMPATIVEL_A_CONFIRMAR"; */
+		/* reg = <ENDERECO_I2C_A_CONFIRMAR>; */
+		/* interrupts = <GIC_SPI IRQ_A_CONFIRMAR IRQ_TYPE_A_CONFIRMAR>; */
+		/* irq-gpios / reset-gpios / supplies: valores a confirmar. */
+	};
+
+	/*
+	 * Câmera — módulos confirmados no DTS board do kernel exynos850-5.10
+	 * (a12s_eur_open_w00_r00.dts) e no defconfig real do A12s (CIS):
+	 *   traseira: S5KGM2 (is_sensor_gm2@3D), GC5035@7E, GC02M1@6E,
+	 *     GC02M1 macro@A4 e 4HA@5A;
+	 *   frontal: SR846 (is_sensor_sr846@42);
+	 *   atuador FP5529 e flash SM5714.
+	 * Os sensores usam o framework fimc-is vendor; não há binding upstream
+	 * destes CIS nem driver portado no 6.12. O cabeamento por módulo
+	 * (I2C/MCLK/reset/AVDD/DVDD) só consta nos dumps MizKernel 2dfb435 e
+	 * ProjectDozG 5b14c327, com o mesmo header is-vendor-sensor-pwr:
+	 * GM2: I2C0, MCLK0, reset gpa2-3, AVDD gpa2-6, DVDD l29_reg;
+	 * SR846: I2C1, MCLK1, reset gpa2-4, AVDD/DVDD gpa2-2;
+	 * GC5035: I2C3, MCLK2, reset gpa2-7, AVDD/DVDD gpg3-0;
+	 * IOVDD comum: gpa1-7; MIPI_SEL1 gpg2-5; MIPI_SEL2 gpg2-7.
+	 * Este node é um checklist; a estrutura final depende do driver
+	 * fimc-is portado e do barramento (I2C/CSI).
+	 */
+	camera-main-pending {
+		status = "disabled";
+		/* compatible = "COMPATIVEL_SENSOR_A_CONFIRMAR"; */
+		/* reg = <ENDERECO_I2C_A_CONFIRMAR>; */
+		/* reset-gpios = <&PINO_GPIO NUMERO_GPIO GPIO_ACTIVE_LOW>; */
+		/* clocks / clock-names = "CLOCK_A_CONFIRMAR"; */
+		/* AVDD / DVDD / DOVDD / IOVDD supplies: nomes a confirmar. */
+		/* lens-focus / flash: presença e controle a confirmar. */
+		/* port / data-lanes / link-frequencies / endpoints: a confirmar. */
+	};
+
+	/*
+	 * CPIF s318ap/shmem. Endereços e IRQs conferidos no DTBO stock
+	 * SM-A127F, no DTS board do kernel exynos850-5.10
+	 * (a12s_eur_open_w00_r00.dts, nó cpif: compatible "samsung,exynos-cp",
+	 * IRQ 190 = 0xbe level-high, link_name "shmem") e nos dumps MizKernel
+	 * 2dfb435 e ProjectDozG 5b14c327.
+	 * Cross-check do link (SBD vs SHMEM): o DT usa "shmem" e
+	 * SEC_MODEM_S5000AP seleciona LINK_DEVICE_SHMEM. No 6.12 o SBD link é
+	 * compilado dentro de LINK_DEVICE_SHMEM e LINK_DEVICE_WITH_SBD_ARCH é
+	 * um Kconfig órfão — este é o caminho correto para o nosso tree.
+	 * Os dispositivos ficam desativados até o preenchimento de todas as
+	 * tabelas IPC e até haver firmware CP compatível para boot/teste.
+	 */
+	modem-pending {
+		compatible = "samsung,exynos-cp";
+		status = "disabled";
+		interrupt-parent = <&gic>;
+		interrupts = <GIC_SPI 190 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-names = "RESET_REQ";
+		ap2cp_cfg_addr = <0x14020000>;
+		samsung,vgpio-syscon = <&cp_vgpio_syscon>;
+		mif,name = "s318ap";
+		mif,cp_num = <0>;
+		mif,modem_type = <0>;
+		mif,protocol = <0>;
+		mif,ipc_version = <0x32>;
+		mif,link_type = <0>;
+		mif,link_name = "shmem";
+		mif,link_attrs = <0x7c9>;
+		mif,interrupt_types = <0>;
+		mif,num_iodevs = <0x16>;
+		mif,int_ap2cp_msg = <0>;
+		mif,int_ap2cp_wakeup = <1>;
+		mif,int_ap2cp_status = <2>;
+		mif,int_ap2cp_active = <3>;
+		mif,int_ap2cp_lcd_status = <4>;
+		mif,int_ap2cp_uart_noti = <0x0f>;
+		mif,irq_cp2ap_msg = <0>;
+		mif,irq_cp2ap_status = <2>;
+		mif,irq_cp2ap_active = <3>;
+		mif,irq_cp2ap_wakelock = <8>;
+		mif,irq_cp2ap_ratmode = <9>;
+		legacy_fmt_head_tail_offset = <0x08>;
+		legacy_fmt_buffer_offset = <0x1000>;
+		legacy_fmt_txq_size = <0x1000>;
+		legacy_fmt_rxq_size = <0x1000>;
+		legacy_raw_head_tail_offset = <0x18>;
+		legacy_raw_buffer_offset = <0x3000>;
+		legacy_raw_txq_size = <0x1fd000>;
+		legacy_raw_rxq_size = <0x200000>;
+		ap2cp_msg = <1 0>;
+		cp2ap_msg = <1 1>;
+		ap2cp_united_status = <1 2>;
+		cp2ap_united_status = <1 3>;
+		ap2cp_kerneltime = <1 9>;
+		srinfo_offset = <0xf800>;
+		srinfo_size = <0x800>;
+		clk_table_offset = <0x28>;
+		sbi_lcd_status_mask = <1>;
+		sbi_lcd_status_pos = <0x1b>;
+		sbi_crash_type_mask = <0x0f>;
+		sbi_crash_type_pos = <0x17>;
+		sbi_ext_backtrace_mask = <1>;
+		sbi_ext_backtrace_pos = <0x11>;
+		sbi_uart_noti_mask = <1>;
+		sbi_uart_noti_pos = <0x10>;
+		sbi_ds_det_mask = <3>;
+		sbi_ds_det_pos = <0x0e>;
+		sbi_sys_rev_mask = <0xff>;
+		sbi_sys_rev_pos = <0x06>;
+		sbi_pda_active_mask = <1>;
+		sbi_pda_active_pos = <0x05>;
+		sbi_ap_status_mask = <0x0f>;
+		sbi_ap_status_pos = <1>;
+		sbi_cp_rat_mode_mask = <0x3f>;
+		sbi_cp_rat_mode_pos = <0x1a>;
+		sbi_cp_evs_mode_mask = <1>;
+		sbi_cp_evs_mode_pos = <7>;
+		sbi_cp2ap_wakelock_mask = <1>;
+		sbi_cp2ap_wakelock_pos = <6>;
+		sbi_lte_active_mask = <1>;
+		sbi_lte_active_pos = <5>;
+		sbi_cp_status_mask = <0x0f>;
+		sbi_cp_status_pos = <1>;
+		sbi_ap2cp_kerneltime_sec_mask = <0xfff>;
+		sbi_ap2cp_kerneltime_sec_pos = <0x14>;
+		sbi_ap2cp_kerneltime_usec_mask = <0xfffff>;
+		sbi_ap2cp_kerneltime_usec_pos = <0>;
+		cp_btl_node_name = "ramdump_memshare";
+		pinctrl-names = "default";
+		pinctrl-0 = <&rffe1_clk &rffe1_data &cable_det_lb_mb>;
+		legacy_raw_rx_buffer_cached = <0>;
+		sbi_tx_flowctl_mask = <1>;
+		sbi_tx_flowctl_pos = <3>;
+		pktproc_use_36bit_addr = <0>;
+		devfreq_use_dfs_max_freq = <0>;
+		devfreq_cal_id_mif = <0>;
+		iodevs {
+
+			io_device_0 {
+				iod,name = "umts_cass";
+				iod,ch = <0x23>;
+				iod,format = <0x01>;
+				iod,io_type = <0x01>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x82>;
+				iod,max_tx_size = <0x800>;
+				iod,ul_num_buffers = <0x10>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x10>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_1 {
+				iod,name = "umts_ipc0";
+				iod,ch = <0xeb>;
+				iod,format = <0x00>;
+				iod,io_type = <0x01>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x82>;
+				iod,ul_num_buffers = <0x10>;
+				iod,ul_buffer_size = <0x1000>;
+				iod,dl_num_buffers = <0x20>;
+				iod,dl_buffer_size = <0x1000>;
+			};
+
+			io_device_2 {
+				iod,name = "umts_ipc1";
+				iod,ch = <0xec>;
+				iod,format = <0x00>;
+				iod,io_type = <0x01>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x82>;
+				iod,ul_num_buffers = <0x10>;
+				iod,ul_buffer_size = <0x1000>;
+				iod,dl_num_buffers = <0x20>;
+				iod,dl_buffer_size = <0x1000>;
+			};
+
+			io_device_3 {
+				iod,name = "umts_rfs0";
+				iod,ch = <0xf5>;
+				iod,format = <0x02>;
+				iod,io_type = <0x01>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x82>;
+				iod,ul_num_buffers = <0x10>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x200>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_4 {
+				iod,name = "umts_csd";
+				iod,ch = <0x01>;
+				iod,format = <0x01>;
+				iod,io_type = <0x01>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x82>;
+				iod,ul_num_buffers = <0x20>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x40>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_5 {
+				iod,name = "umts_router";
+				iod,ch = <0x19>;
+				iod,format = <0x01>;
+				iod,io_type = <0x01>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x82>;
+				iod,ul_num_buffers = <0x10>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x10>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_6 {
+				iod,name = "umts_dm0";
+				iod,ch = <0x1c>;
+				iod,format = <0x01>;
+				iod,io_type = <0x01>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x82>;
+				iod,ul_num_buffers = <0x10>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x80>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_7 {
+				iod,name = "ipc_loopback0";
+				iod,ch = <0xf4>;
+				iod,format = <0x00>;
+				iod,io_type = <0x01>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x82>;
+				iod,ul_num_buffers = <0x10>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x20>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_8 {
+				iod,name = "rmnet0";
+				iod,ch = <0x0a>;
+				iod,format = <0x01>;
+				iod,io_type = <0x02>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x180>;
+				iod,ul_num_buffers = <0x00>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x00>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_9 {
+				iod,name = "rmnet1";
+				iod,ch = <0x0b>;
+				iod,format = <0x01>;
+				iod,io_type = <0x02>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x180>;
+				iod,ul_num_buffers = <0x00>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x00>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_10 {
+				iod,name = "rmnet2";
+				iod,ch = <0x0c>;
+				iod,format = <0x01>;
+				iod,io_type = <0x02>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x180>;
+				iod,ul_num_buffers = <0x00>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x00>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_11 {
+				iod,name = "rmnet3";
+				iod,ch = <0x0d>;
+				iod,format = <0x01>;
+				iod,io_type = <0x02>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x180>;
+				iod,ul_num_buffers = <0x00>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x00>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_12 {
+				iod,name = "rmnet4";
+				iod,ch = <0x0e>;
+				iod,format = <0x01>;
+				iod,io_type = <0x02>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x180>;
+				iod,ul_num_buffers = <0x00>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x00>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_13 {
+				iod,name = "rmnet5";
+				iod,ch = <0x0f>;
+				iod,format = <0x01>;
+				iod,io_type = <0x02>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x180>;
+				iod,ul_num_buffers = <0x00>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x00>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_14 {
+				iod,name = "rmnet6";
+				iod,ch = <0x10>;
+				iod,format = <0x01>;
+				iod,io_type = <0x02>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x180>;
+				iod,ul_num_buffers = <0x00>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x00>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_15 {
+				iod,name = "rmnet7";
+				iod,ch = <0x11>;
+				iod,format = <0x01>;
+				iod,io_type = <0x02>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x180>;
+				iod,ul_num_buffers = <0x00>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x00>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_16 {
+				iod,name = "multipdp_hiprio";
+				iod,ch = <0x00>;
+				iod,format = <0x03>;
+				iod,io_type = <0x03>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x180>;
+				iod,ul_num_buffers = <0x100>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x400>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_17 {
+				iod,name = "multipdp";
+				iod,ch = <0x00>;
+				iod,format = <0x03>;
+				iod,io_type = <0x03>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x180>;
+				iod,ul_num_buffers = <0x200>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x400>;
+				iod,dl_buffer_size = <0x800>;
+			};
+
+			io_device_18 {
+				iod,name = "umts_boot0";
+				iod,ch = <0xd7>;
+				iod,format = <0x04>;
+				iod,io_type = <0x00>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x02>;
+			};
+
+			io_device_19 {
+				iod,name = "umts_ramdump0";
+				iod,ch = <0xe1>;
+				iod,format = <0x05>;
+				iod,io_type = <0x00>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x202>;
+			};
+
+			io_device_20 {
+				iod,name = "smd4";
+				iod,ch = <0x21>;
+				iod,format = <0x01>;
+				iod,io_type = <0x01>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x882>;
+				iod,ul_num_buffers = <0x10>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x80>;
+				iod,dl_buffer_size = <0x800>;
+				iod,option_region = "kor_skt";
+			};
+
+			io_device_21 {
+				iod,name = "umts_ciq0";
+				iod,ch = <0x1a>;
+				iod,format = <0x01>;
+				iod,io_type = <0x01>;
+				iod,link_type = <0x00>;
+				iod,attrs = <0x882>;
+				iod,ul_num_buffers = <0x10>;
+				iod,ul_buffer_size = <0x800>;
+				iod,dl_num_buffers = <0x80>;
+				iod,dl_buffer_size = <0x800>;
+				iod,option_region = "usa_spr";
+			};
+		};
+	};
+
+	cp_shmem: cp-shmem {
+		compatible = "samsung,exynos-cp-shmem";
+		memory-region = <&cp_rmem>;
+		cp_num = <0>;
+		use_mem_map_on_cp = <1>;
+		status = "disabled";
+
+		regions {
+			cp {
+				region,name = "CP";
+				region,index = <0>;
+				region,rmem = <0>;
+				region,offset = <0>;
+				region,size = <0x6900000>;
+				region,cached = <0>;
+			};
+			vss {
+				region,name = "VSS";
+				region,index = <1>;
+				region,rmem = <0>;
+				region,offset = <0x6900000>;
+				region,size = <0x700000>;
+				region,cached = <0>;
+			};
+			ipc {
+				region,name = "IPC";
+				region,index = <3>;
+				region,rmem = <0>;
+				region,offset = <0x7000000>;
+				region,size = <0x800000>;
+				region,cached = <0>;
+			};
+			btl {
+				region,name = "BTL";
+				region,index = <5>;
+				region,rmem = <0>;
+				region,offset = <0x7800000>;
+				region,size = <0x1000000>;
+				region,cached = <0>;
+			};
+		};
+	};
+};
+
+/*
+ * Fingerprint GW36T1 validado no DTBO stock SM-A127F e no MizKernel 2dfb435.
+ * DTBO: dtbo.1, nó gw3x; pinctrl gfspi_* / spi-fp-*; supply LDO26.
+ * O driver 6.12 usa SPI normal e não precisa dos clocks vendor gate/ipclk.
+ */
+&pinctrl_alive {
+	gfspi_drdypin_active: gfspi-drdypin-active {
+		samsung,pins = "gpa0-5";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+		samsung,pin-drv = <EXYNOS5420_PIN_DRV_LV4>;
+	};
+
+	gfspi_drdypin_suspend: gfspi-drdypin-suspend {
+		samsung,pins = "gpa0-5";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_INPUT>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_DOWN>;
+		samsung,pin-drv = <EXYNOS5420_PIN_DRV_LV4>;
+	};
+};
+
+/*
+ * Estados de pinctrl do CPIF/RF copiados do fragmento de pinctrl do
+ * DTBO-fonte A12s (a12s_eur_open_w00_r00.dts, alvo pinctrl@11850000 =
+ * pinctrl_alive): gpa1-4..7, gpa2-0/1/2/6/7 e gpa3-1/3 em AF3
+ * (samsung,pin-function = 3), pull none (0). Apenas rffe1_clk,
+ * rffe1_data e cable_det_lb_mb são referenciados por pinctrl-0 do nó
+ * cpif (phandles 0x1c/0x1d/0x1e na fonte); os demais existem no stock
+ * sem nenhuma referência.
+ */
+&pinctrl_alive {
+	rffe1_clk: rffe1-clk {
+		samsung,pins = "gpa1-4";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+	};
+
+	rffe1_data: rffe1-data {
+		samsung,pins = "gpa1-5";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+	};
+
+	b12_13_sel: b12-13-sel {
+		samsung,pins = "gpa1-6";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+	};
+
+	drx_mlb_sel: drx-mlb-sel {
+		samsung,pins = "gpa1-7";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+	};
+
+	drx_lna_en_b7: drx-lna-en-b7 {
+		samsung,pins = "gpa2-0";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+	};
+
+	cable_det_lb_mb: cable-det-lb-mb {
+		samsung,pins = "gpa2-1";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+	};
+
+	prx_b8_lna_en: prx-b8-lna-en {
+		samsung,pins = "gpa2-2";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+	};
+
+	drx_lmhb_sw_ctl0: drx-lmhb-sw-ctl0 {
+		samsung,pins = "gpa3-1";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+	};
+
+	drx_lmhb_sw_ctl1: drx-lmhb-sw-ctl1 {
+		samsung,pins = "gpa3-3";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+	};
+
+	prx_lna_en_b28: prx-lna-en-b28 {
+		samsung,pins = "gpa2-6";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+	};
+
+	prx_lna_en_b38_40_41: prx-lna-en-b38-40-41 {
+		samsung,pins = "gpa2-7";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+	};
+};
+
+&pinctrl_peri {
+	gfspi_rstpin: gfspi-rstpin {
+		samsung,pins = "gpg1-1";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_OUTPUT>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_DOWN>;
+		samsung,pin-drv = <EXYNOS5420_PIN_DRV_LV1>;
+		samsung,pin-con-pdn = <EXYNOS_PIN_PDN_PREV>;
+		samsung,pin-pud-pdn = <EXYNOS_PIN_PULL_NONE>;
+	};
+
+	spi_fp_bus_inactive: spi-fp-bus-inactive {
+		samsung,pins = "gpp2-1", "gpp2-0", "gpp2-3";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_OUTPUT>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+		samsung,pin-drv = <EXYNOS5420_PIN_DRV_LV3>;
+		samsung,pin-val = <0>;
+	};
+
+	spi_fp_miso_inactive: spi-fp-miso-inactive {
+		samsung,pins = "gpp2-2";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_INPUT>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_DOWN>;
+		samsung,pin-drv = <EXYNOS5420_PIN_DRV_LV3>;
+	};
+
+	spi_fp_clk: spi-fp-clk {
+		samsung,pins = "gpp2-0";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_DOWN>;
+		samsung,pin-drv = <EXYNOS5420_PIN_DRV_LV3>;
+	};
+
+	spi_fp_cs: spi-fp-cs {
+		samsung,pins = "gpp2-1";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_UP>;
+		samsung,pin-drv = <EXYNOS5420_PIN_DRV_LV3>;
+	};
+
+	spi_fp_miso: spi-fp-miso {
+		samsung,pins = "gpp2-2";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_DOWN>;
+		samsung,pin-drv = <EXYNOS5420_PIN_DRV_LV3>;
+	};
+
+	spi_fp_mosi: spi-fp-mosi {
+		samsung,pins = "gpp2-3";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_DOWN>;
+		samsung,pin-drv = <EXYNOS5420_PIN_DRV_LV3>;
+	};
+};
+
+&spi_0 {
+	status = "disabled";
+	num-cs = <1>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&spi_fp_clk &spi_fp_cs &spi_fp_miso &spi_fp_mosi>;
+
+	goodix@0 {
+		compatible = "goodix,fingerprint";
+		reg = <0>;
+		spi-max-frequency = <9600000>;
+		pinctrl-names = "default", "pins_poweron", "pins_poweroff";
+		pinctrl-0 = <&gfspi_drdypin_active &gfspi_rstpin &spi_fp_clk &spi_fp_cs &spi_fp_miso &spi_fp_mosi>;
+		pinctrl-1 = <&gfspi_drdypin_active &spi_fp_clk &spi_fp_cs &spi_fp_miso &spi_fp_mosi>;
+		pinctrl-2 = <&gfspi_drdypin_suspend &gfspi_rstpin &spi_fp_bus_inactive &spi_fp_miso_inactive>;
+		goodix,btp-regulator = "VDD_BTP_3P3";
+		VDD_BTP_3P3-supply = <&vdd_ldo26>;
+		
+		
+		goodix,chip_id = "GW36T1";
+		goodix,orient = <1>;
+		status = "disabled";
+	};
+};
+
+/*
+ * SCSC Wi-Fi/BT (Maxwell S620 / nacho_s620_erd) — port in progress.
+ *
+ * Source (vendor reference, same SoC/platform):
+ * - rsuntk/android_kernel_samsung_exynos850-5.10: arch/arm64/boot/dts/exynos/s5e3830.dts
+ *   scsc_wifibt@119C0000, wlbt_remap@14C50000, boot_cfg@14C60000
+ * - exynos850-a12snsxx_defconfig: CONFIG_SCSC_CORE/PLATFORM/WLAN/BT_*
+ *
+ * Extracted (s5e3830.dts, disabled until cross-validated/ported):
+ *   scsc_wifibt@119C0000 {
+ *     compatible = "samsung,scsc_wifibt";
+ *     reg = <0x0 0x119c0000 0x180>;
+ *     interrupts = <GIC_SPI 54 IRQ_TYPE_LEVEL_HIGH>,  // MBOX
+ *                  <GIC_SPI 38 IRQ_TYPE_LEVEL_HIGH>,  // ALIVE
+ *                  <GIC_SPI 230 IRQ_TYPE_LEVEL_HIGH>, // CFG_REQ
+ *                  <GIC_SPI 231 IRQ_TYPE_LEVEL_HIGH>; // WDOG
+ *     interrupt-names = "MBOX", "ALIVE", "CFG_REQ", "WDOG";
+ *     samsung,syscon-phandle = <&pmu_system_controller>;
+ *     // TODO: map wlbt_remap@14c50000, boot_cfg@14c60000, dbus_baaw@14c20000,
+ *     //       pbus_baaw@14c30000, i3c_apm_pmic@11a00000 syscon phandles; add
+ *     //       memory-region (SCSC WLAN/BT SHMEM) and gpf2 sd2 pinctrl.
+ *     status = "disabled";
+ *   };
+ *
+ * TODO: add reserved-memory regions for WLAN/BT shared memory, enable syscon
+ * nodes (wlbt_remap/boot_cfg/baaw), and confirm gpf2 sd2_* pinctrl from
+ * a12s overlay + 5.10 s5e3830.dts before enabling.
+ */
+

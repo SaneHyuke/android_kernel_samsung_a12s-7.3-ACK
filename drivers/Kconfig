@@ -250,6 +250,13 @@ source "drivers/peci/Kconfig"
 source "drivers/hte/Kconfig"
 
 source "drivers/cdx/Kconfig"
+source "drivers/fingerprint/Kconfig"
+
+source "drivers/vibrator/dc/Kconfig"
+source "drivers/vibrator/common/Kconfig"
+
+source "drivers/sensors/Kconfig"
+
 
 source "drivers/resctrl/Kconfig"
 
