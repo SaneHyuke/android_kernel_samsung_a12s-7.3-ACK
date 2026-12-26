@@ -2175,3 +2175,9 @@ config RTC_DRV_HID_SENSOR_TIME
 	  rtc-hid-sensor-time.
 
 endif # RTC_CLASS
+
+config RTC_DRV_S2MPU12
+	tristate "Samsung S2MPU12 RTC"
+	depends on MFD_S2MPU12
+	help
+	  Samsung S2MPU12 RTC driver.
