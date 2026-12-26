@@ -267,3 +267,9 @@ source "drivers/sensors/Kconfig"
 source "drivers/resctrl/Kconfig"
 
 endmenu
+
+source "drivers/battery/common/Kconfig"
+source "drivers/battery/charger/sm5714_charger/Kconfig"
+source "drivers/battery/fuelgauge/sm5714_fuelgauge/Kconfig"
+source "drivers/muic/common/Kconfig"
+source "drivers/muic/sm/sm5714/Kconfig"

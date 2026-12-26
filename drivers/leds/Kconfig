@@ -1057,3 +1057,9 @@ comment "Simatic LED drivers"
 source "drivers/leds/simatic/Kconfig"
 
 endif # NEW_LEDS
+
+config LEDS_SM5714
+	tristate "SM5714 FLED support"
+	depends on MFD_SM5714
+	help
+	  SM5714 flash LED driver.

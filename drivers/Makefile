@@ -205,3 +205,9 @@ obj-y				+= resctrl/
 
 obj-$(CONFIG_DIBS)		+= dibs/
 obj-$(CONFIG_S390)		+= s390/
+
+obj-y += battery/common/
+obj-y += battery/charger/sm5714_charger/
+obj-y += battery/fuelgauge/sm5714_fuelgauge/
+obj-y += muic/common/
+obj-y += muic/sm/sm5714/
