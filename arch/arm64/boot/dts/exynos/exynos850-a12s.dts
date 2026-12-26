@@ -22,11 +22,6 @@
 	aliases {
 		mmc0 = &mmc_0;
 		serial0 = &serial_0;
-		decon = &decon_0;
-		dpp0 = &dpp_0;
-		dpp1 = &dpp_1;
-		dpp2 = &dpp_2;
-		dpp3 = &dpp_3;
 		panel0 = &panel_0;
 		panel_drv0 = &panel_drv_0;
 	};
