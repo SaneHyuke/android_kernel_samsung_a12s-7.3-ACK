@@ -208,6 +208,8 @@ struct s3c2410_wdt {
 	u32 max_cnt;
 };
 
+static struct s3c2410_wdt *s3c2410wdt_emerg_wdt;
+
 static const struct s3c2410_wdt_variant drv_data_s3c6410 = {
 	.quirks = QUIRK_HAS_WTCLRINT_REG,
 };
@@ -865,6 +867,8 @@ static int s3c2410wdt_probe(struct platform_device *pdev)
 
 	platform_set_drvdata(pdev, wdt);
 
+	s3c2410wdt_emerg_wdt = wdt;
+
 	/* print out a statement of readiness */
 
 	wtcon = readl(wdt->reg_base + S3C2410_WTCON);
@@ -927,6 +931,30 @@ static int s3c2410wdt_resume(struct device *dev)
 static DEFINE_SIMPLE_DEV_PM_OPS(s3c2410wdt_pm_ops,
 				s3c2410wdt_suspend, s3c2410wdt_resume);
 
+
+int s3c2410wdt_set_emergency_reset(unsigned int timeout_cnt, int index)
+{
+	struct s3c2410_wdt *wdt = s3c2410wdt_emerg_wdt;
+	unsigned int wtdat = 0;
+	unsigned int wtcnt = wtdat + timeout_cnt;
+	unsigned long wtcon;
+	unsigned long flags;
+
+	(void)index;
+	if (!wdt || !wdt->reg_base)
+		return -ENODEV;
+
+	spin_lock_irqsave(&wdt->lock, flags);
+	wtcon = readl(wdt->reg_base + S3C2410_WTCON);
+	wtcon |= S3C2410_WTCON_RSTEN | S3C2410_WTCON_ENABLE;
+	writel(wtdat, wdt->reg_base + S3C2410_WTDAT);
+	writel(wtcnt, wdt->reg_base + S3C2410_WTCNT);
+	writel(wtcon, wdt->reg_base + S3C2410_WTCON);
+	spin_unlock_irqrestore(&wdt->lock, flags);
+
+	return 0;
+}
+EXPORT_SYMBOL_GPL(s3c2410wdt_set_emergency_reset);
 static struct platform_driver s3c2410wdt_driver = {
 	.probe		= s3c2410wdt_probe,
 	.shutdown	= s3c2410wdt_shutdown,

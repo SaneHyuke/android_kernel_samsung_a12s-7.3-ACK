@@ -251,6 +251,12 @@ source "drivers/hte/Kconfig"
 
 source "drivers/cdx/Kconfig"
 source "drivers/fingerprint/Kconfig"
+source "drivers/kperfmon/Kconfig"
+source "drivers/sensorhub/Kconfig"
+source "drivers/sensorhub/debug/Kconfig"
+source "drivers/sensorhub/sensorhub/Kconfig"
+source "drivers/sensorhub/sensor/Kconfig"
+source "drivers/sensorhub/vendor/Kconfig"
 
 source "drivers/vibrator/dc/Kconfig"
 source "drivers/vibrator/common/Kconfig"
@@ -261,3 +267,9 @@ source "drivers/sensors/Kconfig"
 source "drivers/resctrl/Kconfig"
 
 endmenu
+
+source "drivers/battery/common/Kconfig"
+source "drivers/battery/charger/sm5714_charger/Kconfig"
+source "drivers/battery/fuelgauge/sm5714_fuelgauge/Kconfig"
+source "drivers/muic/common/Kconfig"
+source "drivers/muic/sm/sm5714/Kconfig"

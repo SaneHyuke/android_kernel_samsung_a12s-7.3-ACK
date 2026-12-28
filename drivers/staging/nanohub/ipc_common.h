@@ -209,7 +209,7 @@ struct cipc_funcs {
 	void (*getlock_data) (unsigned long *flag);
 	void (*putlock_data) (unsigned long *flag);
 	int (*strncmp) (char *dst, char *src, int size);
-	void (*strncpy) (char *dst, char *src, int size, int dst_io,
+	void (*strscpy) (char *dst, char *src, int size, int dst_io,
 			 int src_io);
 	void (*print) (const char *str, ...);
 	void *priv;

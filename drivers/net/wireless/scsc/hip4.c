@@ -932,7 +932,7 @@ static void hip4_watchdog(unsigned long data)
 #endif
 {
 #if KERNEL_VERSION(4, 15, 0) <= LINUX_VERSION_CODE
-	struct hip4_priv        *priv = from_timer(priv, t, watchdog);
+	struct hip4_priv        *priv = timer_container_of(priv, t, watchdog);
 	struct slsi_hip4        *hip = priv->hip;
 #else
 	struct slsi_hip4        *hip = (struct slsi_hip4 *)data;

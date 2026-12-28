@@ -279,6 +279,28 @@ config EXYNOS_IOMMU_DEBUG
 
 	  Say N unless you need kernel log message for IOMMU debugging.
 
+config EXYNOS_IOVMM
+	bool "Exynos IOMMU virtual memory manager (downstream)"
+	depends on EXYNOS_IOMMU
+	help
+	  Samsung downstream IO virtual memory manager API used by the
+	  Exynos 850 display and camera drivers.
+
+config SAMSUNG_IOMMU
+	bool "Samsung System MMU v8 support"
+	depends on ARM64 && ARCH_EXYNOS && IOMMU_SUPPORT
+	select IOMMU_API
+	select SAMSUNG_IOMMU_GROUP
+	help
+	  Support Samsung Exynos System MMU v8 controllers.
+
+config SAMSUNG_IOMMU_GROUP
+	bool
+	depends on ARCH_EXYNOS || COMPILE_TEST
+	depends on !CPU_BIG_ENDIAN
+	select IOMMU_API
+	select ARM_DMA_USE_IOMMU
+
 config IPMMU_VMSA
 	bool "Renesas VMSA-compatible IPMMU"
 	depends on ARCH_RENESAS || COMPILE_TEST

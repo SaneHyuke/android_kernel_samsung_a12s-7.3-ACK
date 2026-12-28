@@ -53,9 +53,9 @@ void ipc_set_sensor_info(u8 type, const char *name, const char *vendor,
 		}
 		if (name) {
 			ipc_sensor_map->sinfo[ipc_sensor_map->index].sensortype = type;
-			strncpy(ipc_sensor_map->sinfo[ipc_sensor_map->index].name, name,
+			strscpy(ipc_sensor_map->sinfo[ipc_sensor_map->index].name, name,
 				MAX_SENSOR_NAME);
-			strncpy(ipc_sensor_map->sinfo[ipc_sensor_map->index].vendorname, vendor,
+			strscpy(ipc_sensor_map->sinfo[ipc_sensor_map->index].vendorname, vendor,
 				MAX_SENSOR_VENDOR_NAME);
 		}
 		if (senstype) {

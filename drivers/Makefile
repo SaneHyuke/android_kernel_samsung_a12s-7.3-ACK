@@ -87,6 +87,9 @@ obj-$(CONFIG_TARGET_CORE)	+= target/
 obj-$(CONFIG_MTD)		+= mtd/
 obj-$(CONFIG_SPI)		+= spi/
 obj-$(CONFIG_SENSORS_GW3X)	+= fingerprint/
+obj-$(CONFIG_UH)		+= uh/
+obj-y				+= kperfmon/
+obj-y				+= sensorhub/
 obj-y				+= vibrator/dc/
 obj-y				+= vibrator/common/
 obj-y				+= sensors/
@@ -202,3 +205,9 @@ obj-y				+= resctrl/
 
 obj-$(CONFIG_DIBS)		+= dibs/
 obj-$(CONFIG_S390)		+= s390/
+
+obj-y += battery/common/
+obj-y += battery/charger/sm5714_charger/
+obj-y += battery/fuelgauge/sm5714_fuelgauge/
+obj-y += muic/common/
+obj-y += muic/sm/sm5714/

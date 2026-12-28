@@ -401,8 +401,7 @@ int tpmon_create(struct platform_device *pdev, struct link_device *ld)
 
 	spin_lock_init(&tpmon->lock);
 
-	hrtimer_init(&tpmon->timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	tpmon->timer.function = tpmon_timer;
+	hrtimer_setup(&tpmon->timer, tpmon_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
 	INIT_LIST_HEAD(&tpmon->data_list);
 

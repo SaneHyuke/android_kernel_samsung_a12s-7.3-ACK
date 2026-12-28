@@ -1018,7 +1018,7 @@ int pktproc_create(struct platform_device *pdev, struct mem_link_device *mld, u3
 		if (ppa->use_exclusive_irq) {
 			q->irq_handler = pktproc_irq_handler;
 
-			init_dummy_netdev(&q->netdev);
+			mif_init_dummy_netdev(&q->netdev);
 			netif_napi_add_weight(&q->netdev, &q->napi, pktproc_poll, 64);
 			napi_enable(&q->napi);
 		} else {

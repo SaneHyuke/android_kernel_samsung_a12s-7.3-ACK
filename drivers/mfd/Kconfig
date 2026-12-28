@@ -2578,5 +2578,25 @@ config MFD_MAX7360
 	  additional drivers must be enabled in order to use the functionality
 	  of the device.
 
+
+config MFD_S2MPU12
+	bool "SAMSUNG Electronics S2MPU12 PMIC Series Support"
+	depends on I2C=y
+	select MFD_CORE
+	select REGMAP_I2C
+	select REGMAP_IRQ
+	help
+	  Support for the Samsung Electronics S2MPU12 PMIC.
+
+config MFD_SM5714
+	bool "Silicon Mitus SM5714 PMIC/IF PMIC Support"
+	depends on I2C=y
+	select MFD_CORE
+	select REGMAP_I2C
+	select REGMAP_IRQ
+	help
+	  Support for Silicon Mitus SM5714.
+
+source "drivers/mfd/sm/sm5714/Kconfig"
 endmenu
 endif

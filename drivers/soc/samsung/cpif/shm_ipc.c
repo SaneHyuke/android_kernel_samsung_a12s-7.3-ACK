@@ -84,36 +84,40 @@ static int cp_rmem_setup_latecall(struct platform_device *pdev)
 	return 0;
 }
 #else
-static int __init cp_rmem_setup(struct reserved_mem *rmem)
+static int __init cp_rmem_setup(unsigned long node, struct reserved_mem *rmem)
 {
 	const __be32 *prop;
 	int len;
+	u32 index;
 
 	if (_rmem_count >= MAX_CP_RMEM) {
 		mif_err("_cp_rmem is full for %s\n", rmem->name);
 		return -ENOMEM;
 	}
 
-	prop = of_get_flat_dt_prop(rmem->fdt_node, "rmem_index", &len);
+	prop = of_get_flat_dt_prop(node, "rmem_index", &len);
 	if (!prop) {
-		mif_err("rmem_name is not defined for %s\n", rmem->name);
+		mif_err("rmem_index is not defined for %s\n", rmem->name);
 		return -ENOENT;
 	}
-	_cp_rmem[be32_to_cpu(prop[0])].index = be32_to_cpu(prop[0]);
-	_cp_rmem[be32_to_cpu(prop[0])].name = (char *)rmem->name;
-	_cp_rmem[be32_to_cpu(prop[0])].p_base = rmem->base;
-	_cp_rmem[be32_to_cpu(prop[0])].size = rmem->size;
+	index = be32_to_cpu(prop[0]);
+	_cp_rmem[index].index = index;
+	_cp_rmem[index].name = (char *)rmem->name;
+	_cp_rmem[index].p_base = rmem->base;
+	_cp_rmem[index].size = rmem->size;
 	_rmem_count++;
 
 	mif_info("rmem %d %s 0x%08lx 0x%08x\n",
-			_cp_rmem[be32_to_cpu(prop[0])].index,
-			_cp_rmem[be32_to_cpu(prop[0])].name,
-			_cp_rmem[be32_to_cpu(prop[0])].p_base,
-			_cp_rmem[be32_to_cpu(prop[0])].size);
+			_cp_rmem[index].index, _cp_rmem[index].name,
+			_cp_rmem[index].p_base, _cp_rmem[index].size);
 
 	return 0;
 }
-RESERVEDMEM_OF_DECLARE(modem_if, "exynos,modem_if", cp_rmem_setup);
+
+static const struct reserved_mem_ops cp_rmem_ops = {
+	.node_init = cp_rmem_setup,
+};
+RESERVEDMEM_OF_DECLARE(modem_if, "exynos,modem_if", &cp_rmem_ops);
 #endif /* MODULE */
 
 /*
@@ -503,7 +507,7 @@ MODULE_DEVICE_TABLE(of, cp_shmem_dt_match);
 
 static struct platform_driver cp_shmem_driver = {
 	.probe = cp_shmem_probe,
-	.remove_new = cp_shmem_remove,
+	.remove = cp_shmem_remove,
 	.driver = {
 		.name = "cp_shmem",
 		.owner = THIS_MODULE,

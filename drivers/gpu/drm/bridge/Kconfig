@@ -23,9 +23,10 @@ config DRM_AUX_BRIDGE
 	  build bridges chain.
 
 config DRM_AUX_HPD_BRIDGE
-	tristate
+	tristate "DRM AUX HPD bridge helper"
 	depends on DRM_BRIDGE && OF
-	select AUXILIARY_BUS
+	depends on DRM_KMS_HELPER
+	depends on AUXILIARY_BUS
 	help
 	  Simple bridge that terminates the bridge chain and provides HPD
 	  support.

@@ -319,7 +319,7 @@ static void slsi_ba_aging_timeout_handler(unsigned long data)
 #endif
 {
 #if KERNEL_VERSION(4, 15, 0) <= LINUX_VERSION_CODE
-	struct slsi_ba_session_rx *ba_session_rx = from_timer(ba_session_rx, t, ba_age_timer);
+	struct slsi_ba_session_rx *ba_session_rx = timer_container_of(ba_session_rx, t, ba_age_timer);
 #else
 	struct slsi_ba_session_rx *ba_session_rx = (struct slsi_ba_session_rx *)data;
 #endif

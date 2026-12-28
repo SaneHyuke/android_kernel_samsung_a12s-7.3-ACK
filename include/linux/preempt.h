@@ -153,6 +153,9 @@ static __always_inline unsigned char interrupt_context_level(void)
  */
 #define in_nmi()		(nmi_count())
 #define in_hardirq()		(hardirq_count())
+#ifndef in_irq
+#define in_irq()		(in_hardirq() || in_serving_softirq())
+#endif
 #define in_serving_softirq()	(softirq_count() & SOFTIRQ_OFFSET)
 #ifdef CONFIG_PREEMPT_RT
 # define in_task()		(!((preempt_count() & (NMI_MASK | HARDIRQ_MASK)) | in_serving_softirq()))

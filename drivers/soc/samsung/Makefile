@@ -8,6 +8,7 @@ obj-$(CONFIG_EXYNOS_USI)	+= exynos-usi.o
 obj-$(CONFIG_EXYNOS_CHIPID_V2)	+= exynos-chipid_v2.o
 
 obj-$(CONFIG_EXYNOS_PMU)	+= exynos-pmu.o
+obj-$(CONFIG_EXYNOS_PMU)	+= gs101-pmu.o
 obj-$(CONFIG_EXYNOS_PD)	+= exynos-pd.o
 obj-$(CONFIG_EXYNOS_PD_EL3)	+= exynos-el3_mon.o
 obj-$(CONFIG_EXYNOS_ACPM)	+= exynos_acpm.o

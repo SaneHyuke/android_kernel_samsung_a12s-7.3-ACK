@@ -85,7 +85,7 @@ static void cipc_func_strncpy(char *dst, char *src, int size, int dst_io,
 			      int src_io)
 {
 	if (!dst_io && !src_io)
-		strncpy(dst, (const char *)src, (size_t)size);
+		strscpy(dst, (const char *)src, (size_t)size);
 	else
 		cipc_func_memcpy(dst, src, size, dst_io, src_io);
 }
@@ -202,7 +202,7 @@ struct cipc_funcs cipc_func = {
 	.getlock_data = cipc_func_get_datalock,
 	.putlock_data = cipc_func_put_datalock,
 	.strncmp = cipc_func_strncmp,
-	.strncpy = cipc_func_strncpy,
+	.strscpy = cipc_func_strncpy,
 	.print = cipc_func_logout,
 };
 

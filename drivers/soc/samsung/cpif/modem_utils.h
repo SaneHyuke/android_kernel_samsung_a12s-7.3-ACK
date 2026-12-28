@@ -19,6 +19,16 @@
 #include <linux/time64.h>
 #include "modem_prj.h"
 #include "link_device_memory.h"
+#include <linux/netdevice.h>
+
+/* init_dummy_netdev() became kernel-internal in 7.3; replicate the
+ * minimal init needed for an embedded dummy netdev used only for NAPI. */
+static inline void mif_init_dummy_netdev(struct net_device *dev)
+{
+	dev->reg_state = NETREG_DUMMY;
+	set_bit(__LINK_STATE_PRESENT, &dev->state);
+	set_bit(__LINK_STATE_START, &dev->state);
+}
 
 #define MIF_TAG	"mif"
 

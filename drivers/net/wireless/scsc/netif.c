@@ -2164,7 +2164,7 @@ static void slsi_netif_tcp_ack_suppression_timeout(unsigned long data)
 #endif
 {
 #if KERNEL_VERSION(4, 15, 0) <= LINUX_VERSION_CODE
-	struct slsi_tcp_ack_s *tcp_ack = from_timer(tcp_ack, t, timer);
+	struct slsi_tcp_ack_s *tcp_ack = timer_container_of(tcp_ack, t, timer);
 #else
 	struct slsi_tcp_ack_s *tcp_ack = (struct slsi_tcp_ack_s *)data;
 #endif

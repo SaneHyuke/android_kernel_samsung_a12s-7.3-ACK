@@ -71,3 +71,15 @@ source "drivers/nfc/nxp-nci/Kconfig"
 source "drivers/nfc/s3fwrn5/Kconfig"
 source "drivers/nfc/st95hf/Kconfig"
 endmenu
+
+config NFC_PN547
+	tristate "NXP PN547 NFC controller"
+	depends on I2C
+	help
+	  NXP PN547/SN100U NFC driver.
+
+config NFC_FEATURE_SN100U
+	bool "SN100U feature"
+	depends on NFC_PN547
+	help
+	  Enable SN100U specific feature.
