@@ -550,7 +550,7 @@ static struct pci_driver s51xx_driver = {
 	.name = "s51xx",
 	.id_table = s51xx_pci_id_tbl,
 	.probe = s51xx_pcie_probe,
-	.remove_new = s51xx_pcie_remove,
+	.remove = s51xx_pcie_remove,
 };
 
 /*

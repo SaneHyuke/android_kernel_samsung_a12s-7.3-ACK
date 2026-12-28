@@ -66,7 +66,7 @@ static void ipc_set_info(enum ipc_region area, void *base, int size, char *name)
 	ipc.ipc_addr[area].base = base;
 	ipc.ipc_addr[area].size = size;
 	memset(ipc.ipc_addr[area].name, 0, IPC_NAME_MAX);
-	strncpy(ipc.ipc_addr[area].name, name, IPC_NAME_MAX - 1);
+	strscpy(ipc.ipc_addr[area].name, name, IPC_NAME_MAX - 1);
 }
 
 void ipc_set_chub_boottime(bool alive_mct_enabled)
@@ -414,7 +414,7 @@ static void *ipc_set_map(char *sram_base)
 		     sizeof(struct sensor_map), "sensorinfo");
 
 #ifdef CHUB_IPC
-	strncpy(&ipc.ipc_map->magic[0], CHUB_IPC_MAGIC, sizeof(CHUB_IPC_MAGIC));
+	strscpy(&ipc.ipc_map->magic[0], CHUB_IPC_MAGIC, sizeof(CHUB_IPC_MAGIC));
 
 #ifdef SEOS
 	ipc.ipc_map->logbuf.loglevel = ipc_get_chub_rtlogmode();
@@ -422,7 +422,7 @@ static void *ipc_set_map(char *sram_base)
 		CSP_PRINTF_INFO("%s:ipc set sensormap and magic:%p\n", __func__,
 				&ipc.ipc_map->sensormap);
 		memset(&ipc.ipc_map->sensormap, 0, sizeof(struct sensor_map));
-		strncpy(&ipc.ipc_map->sensormap.magic[0], SENSORMAP_MAGIC,
+		strscpy(&ipc.ipc_map->sensormap.magic[0], SENSORMAP_MAGIC,
 			sizeof(SENSORMAP_MAGIC));
 	}
 #endif

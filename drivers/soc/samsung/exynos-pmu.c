@@ -470,6 +470,58 @@ static int setup_cpuhp_and_cpuidle(struct device *dev)
 	return 0;
 }
 
+static DEFINE_SPINLOCK(exynos_pmu_update_lock);
+
+/**
+ * exynos_pmu_update() - update PMU register bits
+ * @offset: register offset from the PMU base
+ * @mask: bits to update
+ * @val: values for the bits in @mask
+ *
+ * Ported from the vendor exynos-pmu.c (exynos850-5.10). Offsets up to
+ * 0x3fff are PMU_ALIVE registers, written through the hardware
+ * set/clear alias windows (offset | 0xc000 to set bits, offset | 0x8000
+ * to clear them) under a spinlock, because ALIVE registers cannot be
+ * reliably read-modify-written from atomic context. Larger offsets go
+ * through the PMU regmap. In the vendor tree pmu_alive was a separate
+ * DT resource ("pmu_alive") at the same base (0x11860000) that
+ * pmu_base_addr maps here (resource 0), so the alias math is identical.
+ *
+ * Used by cal-if (ra.c clkout control, pmucal_dbg profiling).
+ *
+ * Return: 0 on success, negative errno on failure.
+ */
+int exynos_pmu_update(unsigned int offset, unsigned int mask, unsigned int val)
+{
+	unsigned long flags;
+	int i;
+
+	if (offset > 0x3fff) {
+		struct regmap *regmap = exynos_get_pmu_regmap();
+
+		if (IS_ERR(regmap))
+			return PTR_ERR(regmap);
+		return regmap_update_bits(regmap, offset, mask, val);
+	}
+
+	if (!pmu_base_addr)
+		return -ENODEV;
+
+	spin_lock_irqsave(&exynos_pmu_update_lock, flags);
+	for (i = 0; i < 32; i++) {
+		if (!(mask & (1U << i)))
+			continue;
+		if (val & (1U << i))
+			writel_relaxed(1U << i, pmu_base_addr + (offset | 0xc000));
+		else
+			writel_relaxed(1U << i, pmu_base_addr + (offset | 0x8000));
+	}
+	spin_unlock_irqrestore(&exynos_pmu_update_lock, flags);
+
+	return 0;
+}
+EXPORT_SYMBOL(exynos_pmu_update);
+
 static int exynos_pmu_probe(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev;

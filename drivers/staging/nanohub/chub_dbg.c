@@ -724,7 +724,7 @@ static ssize_t chub_get_gpr_show(struct device *dev,
 
 static ssize_t chub_bin_dump_registers_read(struct file *file,
 					    struct kobject *kobj,
-					    struct bin_attribute *battr,
+					    const struct bin_attribute *battr,
 					    char *buf, loff_t off, size_t size)
 {
 	memcpy(buf, battr->private + off, size);
@@ -732,7 +732,7 @@ static ssize_t chub_bin_dump_registers_read(struct file *file,
 }
 
 static ssize_t chub_bin_sram_read(struct file *file, struct kobject *kobj,
-				  struct bin_attribute *battr, char *buf,
+				  const struct bin_attribute *battr, char *buf,
 				  loff_t off, size_t size)
 {
 	memcpy_fromio(buf, battr->private + off, size);
@@ -740,7 +740,7 @@ static ssize_t chub_bin_sram_read(struct file *file, struct kobject *kobj,
 }
 
 static ssize_t chub_bin_dram_read(struct file *file, struct kobject *kobj,
-				  struct bin_attribute *battr, char *buf,
+				  const struct bin_attribute *battr, char *buf,
 				  loff_t off, size_t size)
 {
 	memcpy(buf, battr->private + off, size);
@@ -748,7 +748,7 @@ static ssize_t chub_bin_dram_read(struct file *file, struct kobject *kobj,
 }
 
 static ssize_t chub_bin_dumped_sram_read(struct file *file, struct kobject *kobj,
-				  struct bin_attribute *battr, char *buf,
+				  const struct bin_attribute *battr, char *buf,
 				  loff_t off, size_t size)
 {
 	memcpy(buf, battr->private + off, size);
@@ -756,7 +756,7 @@ static ssize_t chub_bin_dumped_sram_read(struct file *file, struct kobject *kobj
 }
 
 static ssize_t chub_bin_logbuf_dram_read(struct file *file, struct kobject *kobj,
-				  struct bin_attribute *battr, char *buf,
+				  const struct bin_attribute *battr, char *buf,
 				  loff_t off, size_t size)
 {
 	memcpy(buf, battr->private + off, size);
@@ -764,7 +764,7 @@ static ssize_t chub_bin_logbuf_dram_read(struct file *file, struct kobject *kobj
 }
 
 static ssize_t chub_bin_dfs_read(struct file *file, struct kobject *kobj,
-				  struct bin_attribute *battr, char *buf,
+				  const struct bin_attribute *battr, char *buf,
 				  loff_t off, size_t size)
 {
 	memcpy_fromio(buf, battr->private + off, size);
@@ -1236,13 +1236,13 @@ int chub_dbg_init(struct contexthub_ipc_info *chub, void *kernel_logbuf, int ker
 	}
 
 	area = DBG_IPC_AREA;
-	strncpy(p_dbg_dump->info[area].name, "ipc_map", AREA_NAME_MAX);
+	strscpy(p_dbg_dump->info[area].name, "ipc_map", AREA_NAME_MAX);
 	p_dbg_dump->info[area].offset =
 	    (void *)p_dbg_dump->ipc_addr - (void *)p_dbg_dump;
 	p_dbg_dump->info[area].size = sizeof(struct ipc_area) * IPC_REG_MAX;
 
 	area = DBG_NANOHUB_DD_AREA;
-	strncpy(p_dbg_dump->info[area].name, "nano_dd", AREA_NAME_MAX);
+	strscpy(p_dbg_dump->info[area].name, "nano_dd", AREA_NAME_MAX);
 	/*
 	 * FIXME: the object of contexthub_ipc_info is now removed from dbg_dump
 	 * So, consider if the content of contexthub_ipc_info is necessary to be in
@@ -1253,56 +1253,56 @@ int chub_dbg_init(struct contexthub_ipc_info *chub, void *kernel_logbuf, int ker
 	p_dbg_dump->info[area].size = sizeof(struct contexthub_ipc_info);
 
 	area = DBG_GPR_AREA;
-	strncpy(p_dbg_dump->info[area].name, "gpr", AREA_NAME_MAX);
+	strscpy(p_dbg_dump->info[area].name, "gpr", AREA_NAME_MAX);
 	p_dbg_dump->info[area].offset =
 	    (void *)p_dbg_dump->gpr - (void *)p_dbg_dump;
 	p_dbg_dump->info[area].size = sizeof(u32) * NUM_OF_GPR;
 
 	area = DBG_CMU_AREA;
-	strncpy(p_dbg_dump->info[area].name, "cmu", AREA_NAME_MAX);
+	strscpy(p_dbg_dump->info[area].name, "cmu", AREA_NAME_MAX);
 	p_dbg_dump->info[area].offset =
 		(void *)p_dbg_dump->cmu - (void *)p_dbg_dump;
 	p_dbg_dump->info[area].size = sizeof(u32) * CMU_REG_MAX;
 
 	area = DBG_SYS_AREA;
-	strncpy(p_dbg_dump->info[area].name, "sys", AREA_NAME_MAX);
+	strscpy(p_dbg_dump->info[area].name, "sys", AREA_NAME_MAX);
 	p_dbg_dump->info[area].offset =
 	    (void *)p_dbg_dump->sys - (void *)p_dbg_dump;
 	p_dbg_dump->info[area].size = sizeof(u32) * SYS_REG_MAX;
 
 	area = DBG_WDT_AREA;
-	strncpy(p_dbg_dump->info[area].name, "wdt", AREA_NAME_MAX);
+	strscpy(p_dbg_dump->info[area].name, "wdt", AREA_NAME_MAX);
 	p_dbg_dump->info[area].offset =
 	    (void *)p_dbg_dump->wdt - (void *)p_dbg_dump;
 	p_dbg_dump->info[area].size = sizeof(u32) * WDT_REG_MAX;
 
 	area = DBG_TIMER_AREA;
-	strncpy(p_dbg_dump->info[area].name, "timer", AREA_NAME_MAX);
+	strscpy(p_dbg_dump->info[area].name, "timer", AREA_NAME_MAX);
 	p_dbg_dump->info[area].offset =
 	    (void *)p_dbg_dump->timer - (void *)p_dbg_dump;
 	p_dbg_dump->info[area].size = sizeof(u32) * TIMER_REG_MAX;
 
 	area = DBG_PWM_AREA;
-	strncpy(p_dbg_dump->info[area].name, "pwm", AREA_NAME_MAX);
+	strscpy(p_dbg_dump->info[area].name, "pwm", AREA_NAME_MAX);
 	p_dbg_dump->info[area].offset =
 	    (void *)p_dbg_dump->pwm - (void *)p_dbg_dump;
 	p_dbg_dump->info[area].size = sizeof(u32) * PWM_REG_MAX;
 
 	area = DBG_RTC_AREA;
-	strncpy(p_dbg_dump->info[area].name, "rtc", AREA_NAME_MAX);
+	strscpy(p_dbg_dump->info[area].name, "rtc", AREA_NAME_MAX);
 	p_dbg_dump->info[area].offset =
 	    (void *)p_dbg_dump->rtc - (void *)p_dbg_dump;
 	p_dbg_dump->info[area].size = sizeof(u32) * RTC_REG_MAX;
 
 	area = DBG_USI_AREA;
-	strncpy(p_dbg_dump->info[area].name, "usi", AREA_NAME_MAX);
+	strscpy(p_dbg_dump->info[area].name, "usi", AREA_NAME_MAX);
 	p_dbg_dump->info[area].offset =
 	    (void *)p_dbg_dump->usi - (void *)p_dbg_dump;
 	p_dbg_dump->info[area].size = sizeof(u32) *
 						USI_REG_MAX * MAX_USI_CNT;
 
 	area = DBG_SRAM_AREA;
-	strncpy(p_dbg_dump->info[area].name, "sram", AREA_NAME_MAX);
+	strscpy(p_dbg_dump->info[area].name, "sram", AREA_NAME_MAX);
 	p_dbg_dump->info[area].offset = offsetof(struct dbg_dump, sram);
 	p_dbg_dump->info[area].size = bin_attr_chub_bin_sram.size;
 

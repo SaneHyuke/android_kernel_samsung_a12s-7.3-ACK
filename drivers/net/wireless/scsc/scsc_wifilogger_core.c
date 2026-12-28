@@ -38,7 +38,7 @@ static void drain_timer_callback(unsigned long data)
 #endif
 {
 #if KERNEL_VERSION(4, 19, 0) <= LINUX_VERSION_CODE
-	struct scsc_wlog_ring *r = from_timer(r, t, drain_timer);
+	struct scsc_wlog_ring *r = timer_container_of(r, t, drain_timer);
 #else
 	struct scsc_wlog_ring *r = (struct scsc_wlog_ring *)data;
 #endif

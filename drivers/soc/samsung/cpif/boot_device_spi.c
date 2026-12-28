@@ -166,7 +166,7 @@ static struct spi_driver cpboot_spi_driver = {
 		.of_match_table = of_match_ptr(cpboot_spi_dt_match),
 	},
 	.probe = cpboot_spi_probe,
-	.remove_new = cpboot_spi_remove,
+	.remove = cpboot_spi_remove,
 };
 
 static int __init cpboot_spi_init(void)

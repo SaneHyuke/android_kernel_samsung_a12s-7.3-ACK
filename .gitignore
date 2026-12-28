@@ -11,10 +11,21 @@
 # Normal rules (sorted alphabetically)
 #
 .*
+!.github/
+!.github/workflows/
+!.github/workflows/*.yml
 *.a
 *.asn1.[ch]
 *.bc
 *.bin
+!firmware/*.bin
+!firmware/**/*.bin
+!firmware/*.hex
+!firmware/**/*.hex
+!firmware/*.ihex
+!firmware/**/*.ihex
+!firmware/*.fw.*
+!firmware/**/*.fw.*
 *.bz2
 *.c.[012]*.*
 *.dt.yaml

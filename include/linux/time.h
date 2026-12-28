@@ -8,6 +8,32 @@
 
 extern struct timezone sys_tz;
 
+/*
+ * Compatibility helpers for vendor drivers ported from older kernels:
+ * struct timeval and do_gettimeofday() were removed from the core kernel.
+ * The ktime_get_real_ts64() declaration is repeated here instead of
+ * including linux/timekeeping.h, which pulls in linux/ktime.h and thus
+ * this very header.
+ */
+#ifndef _STRUCT_TIMEVAL
+#define _STRUCT_TIMEVAL
+struct timeval {
+	__kernel_old_time_t	tv_sec;
+	__kernel_suseconds_t	tv_usec;
+};
+#endif
+
+extern void ktime_get_real_ts64(struct timespec64 *tv);
+
+static inline void do_gettimeofday(struct timeval *tv)
+{
+	struct timespec64 ts;
+
+	ktime_get_real_ts64(&ts);
+	tv->tv_sec = ts.tv_sec;
+	tv->tv_usec = ts.tv_nsec / NSEC_PER_USEC;
+}
+
 int get_timespec64(struct timespec64 *ts,
 		const struct __kernel_timespec __user *uts);
 int put_timespec64(const struct timespec64 *ts,

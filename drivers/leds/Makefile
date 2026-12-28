@@ -127,3 +127,5 @@ obj-y					+= blink/
 
 # Simatic LED drivers
 obj-y					+= simatic/
+
+obj-$(CONFIG_LEDS_SM5714) += leds-sm5714-fled.o

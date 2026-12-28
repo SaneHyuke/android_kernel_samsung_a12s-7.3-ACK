@@ -158,7 +158,7 @@ static int sx9360_check_hallic_state(char *file_path, char hall_ic_status[])
 		filp_close(filep, current->files);
 		return -EIO;
 	} else {
-		strncpy(hall_ic_status, hall_sysfs, sizeof(hall_sysfs));
+		strscpy(hall_ic_status, hall_sysfs, sizeof(hall_sysfs));
 	}
 
 	filp_close(filep, current->files);

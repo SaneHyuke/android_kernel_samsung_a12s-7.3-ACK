@@ -16,6 +16,7 @@
 #include <linux/time.h>
 #include <linux/interrupt.h>
 #include <linux/timer.h>
+#include <linux/hrtimer.h>
 #include "mif_wakelock.h"
 #include <linux/delay.h>
 #include <linux/wait.h>
@@ -287,7 +288,7 @@ static void handle_no_cp_crash_ack(unsigned long arg)
 #endif
 {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0))
-	struct mem_link_device *mld = from_timer(mld, t, crash_ack_timer);
+	struct mem_link_device *mld = timer_container_of(mld, t, crash_ack_timer);
 #else
 	struct mem_link_device *mld = (struct mem_link_device *)arg;
 #endif
@@ -2786,7 +2787,7 @@ static int shmem_ioctl(struct link_device *ld, struct io_device *iod,
 			return -EINVAL;
 		}
 
-		strncpy(str, base + SHMEM_BOOTLOG_OFFSET, size);
+		strscpy(str, base + SHMEM_BOOTLOG_OFFSET, size);
 		mif_info("CP boot log[%d] : %s\n", size, str);
 		break;
 	}
@@ -3751,7 +3752,7 @@ struct link_device *create_link_device(struct platform_device *pdev, enum modem_
 	ld->enable_rx_int = shmem_enable_rx_int;
 	ld->disable_rx_int = shmem_disable_rx_int;
 
-	init_dummy_netdev(&mld->dummy_net);
+	mif_init_dummy_netdev(&mld->dummy_net);
 	netif_napi_add_weight(&mld->dummy_net, &mld->mld_napi, mld_rx_int_poll, 64);
 	napi_enable(&mld->mld_napi);
 
@@ -3788,8 +3789,8 @@ struct link_device *create_link_device(struct platform_device *pdev, enum modem_
 	msb_queue_head_init(&mld->msb_rxq);
 	msb_queue_head_init(&mld->msb_log);
 
-	hrtimer_init(&mld->tx_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	mld->tx_timer.function = tx_timer_func;
+	hrtimer_setup(&mld->tx_timer, tx_timer_func,
+			CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
 	INIT_WORK(&mld->page_reclaim_work, bootdump_oom_handler_work);
 
@@ -3938,9 +3939,8 @@ struct link_device *create_link_device(struct platform_device *pdev, enum modem_
 	mld->clk_table = (u32 __iomem *)(mld->base + modem->clk_table_offset);
 
 	if (ld->sbd_ipc) {
-		hrtimer_init(&mld->sbd_tx_timer,
+		hrtimer_setup(&mld->sbd_tx_timer, sbd_tx_timer_func,
 				CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-		mld->sbd_tx_timer.function = sbd_tx_timer_func;
 
 		err = create_sbd_link_device(ld,
 				&mld->sbd_link_dev, mld->base, mld->size);

@@ -176,6 +176,15 @@ config INPUT_APMPOWER
 
 comment "Input Device Drivers"
 
+config INPUT_SEC_CMD
+	tristate "Samsung factory command interface"
+	depends on INPUT
+	help
+	  Say Y here to enable the factory command interface used by
+	  Samsung touchscreen drivers.
+
+	  If unsure, say N.
+
 source "drivers/input/keyboard/Kconfig"
 
 source "drivers/input/mouse/Kconfig"

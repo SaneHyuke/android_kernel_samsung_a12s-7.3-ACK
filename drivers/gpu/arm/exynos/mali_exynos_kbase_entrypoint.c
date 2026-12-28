@@ -476,7 +476,7 @@ static int mali_exynos_kbase_context_init(struct kbase_context *kctx)
 	pctx->pid = kctx->pid;
 
 	get_task_comm(current_name, current);
-	strncpy((char *)(&pctx->name), current_name, sizeof(current->comm));
+	strscpy((char *)(&pctx->name), current_name, sizeof(current->comm));
 
 	kctx->platform_data = pctx;
 

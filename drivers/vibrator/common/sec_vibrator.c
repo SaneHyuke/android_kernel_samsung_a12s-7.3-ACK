@@ -1140,8 +1140,8 @@ int sec_vibrator_register(struct sec_vibrator_drvdata *ddata)
 	}
 
 	kthread_init_work(&ddata->kwork, sec_vibrator_work);
-	hrtimer_init(&ddata->timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	ddata->timer.function = haptic_timer_func;
+	hrtimer_setup(&ddata->timer, haptic_timer_func,
+		CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 
 	/* create /sys/class/timed_output/vibrator */
 	ddata->to_class = class_create("timed_output");

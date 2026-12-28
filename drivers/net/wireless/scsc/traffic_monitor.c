@@ -78,7 +78,7 @@ static void traffic_mon_timer(unsigned long data)
 #endif
 {
 #if KERNEL_VERSION(4, 15, 0) <= LINUX_VERSION_CODE
-	struct slsi_traffic_mon_clients *clients = from_timer(clients, t, timer);
+	struct slsi_traffic_mon_clients *clients = timer_container_of(clients, t, timer);
 	struct slsi_dev *sdev = container_of(clients, typeof(*sdev), traffic_mon_clients);
 #else
 	struct slsi_dev *sdev = (struct slsi_dev *)data;

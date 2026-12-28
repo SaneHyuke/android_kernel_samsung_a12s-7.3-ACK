@@ -517,7 +517,7 @@ MODULE_DEVICE_TABLE(of, cp_mbox_dt_match);
 
 static struct platform_driver cp_mbox_driver = {
 	.probe = cp_mbox_probe,
-	.remove_new = cp_mbox_remove,
+	.remove = cp_mbox_remove,
 	.driver = {
 		.name = "cp_mailbox",
 		.owner = THIS_MODULE,

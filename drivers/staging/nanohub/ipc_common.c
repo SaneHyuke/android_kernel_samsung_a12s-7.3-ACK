@@ -35,7 +35,7 @@ static inline void CIPC_USER_MEMCPY(void *dst, void *src, int size, int dst_io,
 static inline void CIPC_USER_STRNCPY(char *dst, char *src, int size, int dst_io,
 				     int src_io)
 {
-	cipc.user_func->strncpy(dst, src, size, dst_io, src_io);
+	(cipc.user_func->strscpy)(dst, src, size, dst_io, src_io);
 }
 
 static inline int CIPC_USER_STRNCMP(char *dst, char *src, int size)

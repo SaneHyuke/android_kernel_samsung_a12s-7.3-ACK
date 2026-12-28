@@ -1,6 +1,6 @@
 # Makefile of modem_v1
 
-EXTRA_CFLAGS += -Idrivers/soc/samsung/cpif \
+ccflags-y += -I$(srctree)/drivers/soc/samsung/cpif \
 		-DCONFIG_OPTION_REGION=\"$(PROJECT_REGION)\"
 
 obj-$(CONFIG_MCU_IPC) += mcu_ipc.o
