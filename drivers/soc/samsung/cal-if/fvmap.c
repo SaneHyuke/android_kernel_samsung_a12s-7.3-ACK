@@ -36,6 +36,10 @@ static int margin_cp;
 
 static int volt_offset_percent;
 
+/* OC Probing parameters for G3D Level 0 PLL & Voltage */
+static unsigned int g3d_oc_level0_freq;
+static unsigned int g3d_oc_level0_volt;
+
 module_param(margin_mif, int, 0);
 module_param(margin_int, int, 0);
 module_param(margin_cpucl0, int, 0);
@@ -96,6 +100,58 @@ static int get_vclk_id_from_margin_id(int margin_id)
 	return -EINVAL;
 }
 
+/* Expose ACPM G3D Level 0 PLL frequency and voltage for OC probing */
+int fvmap_get_g3d_level0_oc(unsigned int *freq, unsigned int *volt)
+{
+	struct fvmap_header *fvmap_header = fvmap_base;
+	struct rate_volt_header *fv_table;
+	int size = cmucal_get_list_size(ACPM_VCLK_TYPE);
+	int i, idx;
+	struct vclk *vclk;
+
+	for (i = 0; i < size; i++) {
+		vclk = cmucal_get_node(ACPM_VCLK_TYPE | i);
+		if (vclk && vclk->margin_id == MARGIN_G3D) {
+			idx = GET_IDX(i | ACPM_VCLK_TYPE);
+			fv_table = fvmap_base + fvmap_header[idx].o_ratevolt;
+			if (fv_table && fv_table->table) {
+				*freq = fv_table->table[0].rate;
+				*volt = fv_table->table[0].volt;
+				return 0;
+			}
+		}
+	}
+	return -EINVAL;
+}
+EXPORT_SYMBOL_GPL(fvmap_get_g3d_level0_oc);
+
+int fvmap_set_g3d_level0_oc(unsigned int freq, unsigned int volt)
+{
+	struct fvmap_header *fvmap_header = fvmap_base;
+	struct rate_volt_header *fv_table;
+	int size = cmucal_get_list_size(ACPM_VCLK_TYPE);
+	int i, idx;
+	struct vclk *vclk;
+
+	for (i = 0; i < size; i++) {
+		vclk = cmucal_get_node(ACPM_VCLK_TYPE | i);
+		if (vclk && vclk->margin_id == MARGIN_G3D) {
+			idx = GET_IDX(i | ACPM_VCLK_TYPE);
+			fv_table = sram_fvmap_base + fvmap_header[idx].o_ratevolt;
+			if (fv_table && fv_table->table) {
+				fv_table->table[0].rate = freq;
+				fv_table->table[0].volt = volt;
+				g3d_oc_level0_freq = freq;
+				g3d_oc_level0_volt = volt;
+				pr_info("FV_MAP: ACPM G3D Level 0 PLL OC Probed -> Freq: %u MHz, Volt: %u uV\n", freq, volt);
+				return 0;
+			}
+		}
+	}
+	return -EINVAL;
+}
+EXPORT_SYMBOL_GPL(fvmap_set_g3d_level0_oc);
+
 #define attr_percent(margin_id, type)								\
 static ssize_t show_##type##_percent								\
 (struct kobject *kobj, struct kobj_attribute *attr, char *buf)					\
@@ -137,6 +193,43 @@ attr_percent(MARGIN_DISP, disp_margin);
 attr_percent(MARGIN_AUD, aud_margin);
 attr_percent(MARGIN_CP, cp_margin);
 
+/* Sysfs attributes for G3D Level 0 OC Probing */
+static ssize_t g3d_level0_freq_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
+{
+	unsigned int freq = 0, volt = 0;
+	fvmap_get_g3d_level0_oc(&freq, &volt);
+	return snprintf(buf, PAGE_SIZE, "%u\n", freq);
+}
+
+static ssize_t g3d_level0_freq_store(struct kobject *kobj, struct kobj_attribute *attr, const char *buf, size_t count)
+{
+	unsigned int freq, volt = 0;
+	if (sscanf(buf, "%u", &freq) != 1)
+		return -EINVAL;
+	fvmap_get_g3d_level0_oc(&freq, &volt);
+	fvmap_set_g3d_level0_oc(freq, volt);
+	return count;
+}
+static struct kobj_attribute g3d_level0_freq_attr = __ATTR(g3d_level0_freq, 0644, g3d_level0_freq_show, g3d_level0_freq_store);
+
+static ssize_t g3d_level0_volt_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
+{
+	unsigned int freq = 0, volt = 0;
+	fvmap_get_g3d_level0_oc(&freq, &volt);
+	return snprintf(buf, PAGE_SIZE, "%u\n", volt);
+}
+
+static ssize_t g3d_level0_volt_store(struct kobject *kobj, struct kobj_attribute *attr, const char *buf, size_t count)
+{
+	unsigned int freq = 0, volt;
+	if (sscanf(buf, "%u", &volt) != 1)
+		return -EINVAL;
+	fvmap_get_g3d_level0_oc(&freq, &volt);
+	fvmap_set_g3d_level0_oc(freq, volt);
+	return count;
+}
+static struct kobj_attribute g3d_level0_volt_attr = __ATTR(g3d_level0_volt, 0644, g3d_level0_volt_show, g3d_level0_volt_store);
+
 static struct attribute *percent_margin_attrs[] = {
 	&mif_margin_percent.attr,
 	&int_margin_percent.attr,
@@ -147,6 +240,8 @@ static struct attribute *percent_margin_attrs[] = {
 	&disp_margin_percent.attr,
 	&aud_margin_percent.attr,
 	&cp_margin_percent.attr,
+	&g3d_level0_freq_attr.attr,
+	&g3d_level0_volt_attr.attr,
 	NULL,
 };
 
@@ -192,31 +287,6 @@ int fvmap_get_freq_volt_table(unsigned int id, void *freq_volt_table, unsigned i
 }
 EXPORT_SYMBOL_GPL(fvmap_get_freq_volt_table);
 
-#if 0
-int fvmap_get_raw_voltage_table(unsigned int id)
-{
-	struct fvmap_header *fvmap_header;
-	struct rate_volt_header *fv_table;
-	int idx, i;
-	int num_of_lv;
-	unsigned int table[20];
-
-	idx = GET_IDX(id);
-
-	fvmap_header = sram_fvmap_base;
-	fv_table = sram_fvmap_base + fvmap_header[idx].o_ratevolt;
-	num_of_lv = fvmap_header[idx].num_of_lv;
-
-	for (i = 0; i < num_of_lv; i++)
-		table[i] = fv_table->table[i].volt * STEP_UV;
-
-	for (i = 0; i < num_of_lv; i++)
-		printk("dvfs id : %d  %d Khz : %d uv\n", ACPM_VCLK_TYPE | id, fv_table->table[i].rate, table[i]);
-
-	return 0;
-}
-#endif
-
 int fvmap_get_voltage_table(unsigned int id, unsigned int *table)
 {
 	struct fvmap_header *fvmap_header = fvmap_base;
@@ -237,7 +307,6 @@ int fvmap_get_voltage_table(unsigned int id, unsigned int *table)
 		table[i] = fv_table->table[i].volt;
 
 	return num_of_lv;
-
 }
 EXPORT_SYMBOL_GPL(fvmap_get_voltage_table);
 
@@ -313,11 +382,8 @@ static void fvmap_copy_from_sram(void __iomem *map_base, void __iomem *sram_base
 				plls = header_base + clks->addr[j];
 				member_addr = plls->addr - 0x90000000;
 			} else {
-
 				member_addr = (clks->addr[j] & ~0x3) & 0xffff;
 				blk_idx = clks->addr[j] & 0x3;
-
-
 				member_addr |= ((fvmap_header[i].block_addr[blk_idx]) << 16) - 0x90000000;
 			}
 
@@ -354,7 +420,7 @@ int fvmap_init(void __iomem *sram_base)
 	margin_table_init();
 	fvmap_copy_from_sram(map_base, sram_base);
 
-	/* percent margin for each doamin at runtime */
+	/* percent margin for each domain at runtime */
 	kobj = kobject_create_and_add("percent_margin", kernel_kobj);
 	if (!kobj)
 		pr_err("Fail to create percent_margin kboject\n");

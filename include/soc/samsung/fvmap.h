@@ -66,6 +66,8 @@ extern int fvmap_init(void __iomem *sram_base);
 extern int fvmap_get_voltage_table(unsigned int id, unsigned int *table);
 extern int fvmap_get_freq_volt_table(unsigned int id, void *freq_volt_table,
 		unsigned int table_size);
+extern int fvmap_get_acpm_vclk_level(unsigned int id, unsigned int level_idx,
+				     unsigned int *rate, unsigned int *volt);
 #else
 static inline int fvmap_init(void __iomem *sram_base)
 {
@@ -80,6 +82,11 @@ static inline int fvmap_get_freq_volt_table(unsigned int id, void *freq_volt_tab
 		unsigned int table_size)
 {
 	return 0;
+}
+static inline int fvmap_get_acpm_vclk_level(unsigned int id, unsigned int level_idx,
+					   unsigned int *rate, unsigned int *volt)
+{
+	return -EINVAL;
 }
 #endif
 #endif
